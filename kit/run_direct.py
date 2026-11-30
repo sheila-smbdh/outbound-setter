@@ -7,6 +7,7 @@ import sys, os, json, datetime as dt, argparse, time
 ap = argparse.ArgumentParser()
 ap.add_argument('date'); ap.add_argument('keys', nargs='*', default=['jose', 'jordan'])
 ap.add_argument('--out', default='..')
+ap.add_argument('--flags', default=None)   # flags/<d>.json from the inbound routine: days off for the weekly funnel
 a = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__))
 G = {'__name__': 'kit', 'dt': dt, 'json': json}
@@ -19,8 +20,17 @@ for key in a.keys:
     G['use_setter'](key)
     m = G['run_show'](D, G['run_cover'](D))
     m['slack_check'] = {'skipped': 'not sent'}
+    # Nov 30, 2026 (Sheila): Jose's Monday Incomplete Typeform card (day D = Friday) also shows last week's funnel,
+    # Sunday D-5 to Saturday D+1 (week_funnel in bali_show.py)
+    if key in G['WEEK_FUNNEL'] and D.weekday() == 4:
+        ws, we = D - dt.timedelta(days=5), D + dt.timedelta(days=1); off = set()
+        for i in range(7):
+            d = ws + dt.timedelta(days=i); f = os.path.join(a.flags or '', f'{d.isoformat()}.json')
+            if a.flags and os.path.exists(f) and any(o.get('setter') == key.split('_')[0] for o in json.load(open(f)).get('off') or []):
+                off.add(d)
+        m['week_funnel'] = G['week_funnel'](ws, we, off)
     p = os.path.join(a.out, f'metrics-{key}.json')
     json.dump(m, open(p, 'w'), default=str)
-    res[key] = dict(dialed=m.get('dialed'), dials=m.get('dials'), people=m.get('people_dialed'),
+    res[key] = dict(dialed=m.get('dialed'), dials=m.get('dials'), people=m.get('people_dialed'), week_funnel=m.get('week_funnel'),
                     file=p, seconds=round(time.time() - t0))
 print(json.dumps(res, indent=1))

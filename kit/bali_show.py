@@ -277,3 +277,46 @@ def run_show(D, m, now=None):
         step_rows=[dict(s, due=s['due'].isoformat()) for s in steps if lo <= s['due'].isoformat() <= hi])
     m['setter'] = dict(key=SETTER['key'], name=SETTER['name'], since=CLOSES_FROM.isoformat())
     return m
+
+# Weekly funnel on Jose's Monday Incomplete Typeform card (Sheila, Nov 30, 2026). The Monday card (day D = Friday) also
+# shows the week that just ended, Sunday D-5 to Saturday D+1, as a funnel, each step a subset of the one before:
+#   1 came in: every lead that entered the Incomplete Typeform bucket (AB_SEQ) that week, whoever's list it is on;
+#   2 in his hours: of those, the ones on the setter's list that came in during his work hours (SETTERS 'hours',
+#     Monday to Friday; days off from #sales-time-off left out);
+#   3 dialed: of those, the ones he called after they came in, by the end of Saturday;
+#   4 set: of those, the ones he set to a closer (closer_sets, same rule as every card) by the end of Saturday.
+# Leads that came in outside his hours are counted on the side (came in, dialed, set). Entry time = first entry into
+# the bucket; a lead that entered before the week is not new that week.
+WEEK_FUNNEL = ('jose_it',)
+
+def week_funnel(start, end, off=()):
+    """start = Sunday, end = Saturday (dates). off = the setter's days off that week (dates). Returns the funnel dict."""
+    a = day_bounds(start)[0]; b = day_bounds(end)[1]
+    subs = get_all('/sequence_subscription/', {'sequence_id': AB_SEQ}, stop=lambda x: pt(x['date_created']) < a - dt.timedelta(days=30))
+    first = {}
+    for s in subs:
+        if not s.get('lead_id'): continue
+        t = pt(s['date_created'])
+        if s['lead_id'] not in first or t < first[s['lead_id']]: first[s['lead_id']] = t
+    came = {l: t for l, t in first.items() if a <= t < b}
+    mine = {l: t for l, t in came.items() if ONLY is None or l in ONLY}
+    def in_hours(t):
+        d = etd(t)
+        if d.weekday() >= 5 or d in off: return False
+        wa, wb, _ = work_window(d)
+        return wa <= t < wb
+    inh = {l for l, t in mine.items() if in_hours(t)}
+    data = load(end, back=(end - start).days + 1)
+    byl = _byl(data['calls'])
+    dialed = {l for l in mine if any(came[l] - dt.timedelta(minutes=1) <= c['_t'] < b for c in byl.get(l, []))}
+    sets = {}
+    for d, l, nm, x in closer_sets(end):
+        if l in mine and d >= etd(came[l]) and l not in sets: sets[l] = nm
+    out_h = set(mine) - inh
+    _, _, lab = work_window(start + dt.timedelta(days=1))
+    return dict(start=start.isoformat(), end=end.isoformat(), hours=lab, days_off=sorted(x.isoformat() for x in off),
+                complete=dt.datetime.now(UTC) >= b,
+                came_in=len(came), mine=len(mine), in_hours=len(inh), dialed=len(inh & dialed), set=len(inh & set(sets)),
+                set_names=[sets[l] for l in sets if l in inh],
+                outside=dict(came_in=len(out_h), dialed=len(out_h & dialed), set=len(out_h & set(sets)),
+                             set_names=[sets[l] for l in sets if l in out_h]))

@@ -14,7 +14,7 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | `kit/inbound_supabase.py` | Supabase rows for a run: one JSON file per table plus the curl upsert for each |
 | `kit/inbound_corrections.json` | One-off fixes Sheila or Jay approved in a card thread |
 | `supabase/inbound_scorecards.sql` | The Supabase tables (run once) |
-| `jose_it` in `SETTERS` (`kit/bali_show.py`) | Jose's Incomplete Typeform outbound card: `python3 run_direct.py <D> jose_it`, then `build.py` (labels in `CARDS`, `kit/build.py`) |
+| `jose_it` in `SETTERS` (`kit/bali_show.py`) | Jose's Incomplete Typeform outbound card: `python3 run_direct.py <D> jose_it --flags ../flags`, then `build.py` (labels in `CARDS`, `kit/build.py`). On Mondays it also carries last week's funnel (below) |
 
 ## Cards
 
@@ -25,6 +25,17 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | Incomplete Typeform outbound | Jose | Same tiles as the Welcome Series v5 card | Tracked only, no effect on KPIs or the draw |
 
 No Incomplete Typeform dials on the day (Sheila, Nov 25, 2026): no card; the routine posts one line to C0C9VANP6QN instead, "@Jose @Jay @Sheila No Incomplete Typeform outbound dials were made on Tuesday, Nov 24.", so Jay and Sheila see the outbound activity every day.
+
+## Last week's funnel on Jose's Monday outbound card (Sheila, Nov 30, 2026)
+
+The Monday Incomplete Typeform card (day D = the Friday) also shows the week that just ended, Sunday D-5 to Saturday D+1 (the Nov 30 card: Nov 22 to Nov 28), as a funnel under the "Tracked only" note. `week_funnel()` in `kit/bali_show.py`, called by `run_direct.py` for `jose_it` when D is a Friday; stored as `week_funnel` in `metrics-jose_it.json`. Each step counts only leads from the step above:
+
+1. **Leads came in:** every lead that entered the Incomplete Typeform bucket (`AB_SEQ`) that week, first entry only.
+2. **In your hours:** of those, Jose's leads ("Incomplete Typeform User") that came in Monday to Friday, 10:30am-6:30pm ET (his hours in `SETTERS`). Days off from #sales-time-off are left out (`--flags`).
+3. **You dialed:** of those, the ones he called after they came in, by the end of Saturday.
+4. **You set to a closer:** of those, the ones set to a closer by the end of Saturday (same set rule as the card).
+
+The small print gives the leads that came in outside his hours (came in, dialed, set). Nov 22 to 28: 170 came in (all on Jose's list), 36 in his hours (Thanksgiving off), 9 dialed, 0 set; outside his hours 134, 5 dialed, 0 set.
 
 ## Top tiles (inbound cards)
 
