@@ -29,6 +29,7 @@ for key in a.keys:
             if a.flags and os.path.exists(f) and any(o.get('setter') == key.split('_')[0] for o in json.load(open(f)).get('off') or []):
                 off.add(d)
         m['week_funnel'] = G['week_funnel'](ws, we, off)
+        m['day_off'] = D in off   # a Friday off: the Monday card is the funnel alone (build.py build_week_only)
     p = os.path.join(a.out, f'metrics-{key}.json')
     json.dump(m, open(p, 'w'), default=str)
     res[key] = dict(dialed=m.get('dialed'), dials=m.get('dials'), people=m.get('people_dialed'), week_funnel=m.get('week_funnel'),

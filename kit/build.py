@@ -439,7 +439,30 @@ def draw_box(m, week):
         out["week"] = week
     return out
 
+def build_week_only(metrics, out_dir):
+    """Nov 30, 2026 (Sheila): Jose's Monday funnel card when he made no Incomplete Typeform dials on the Friday (or took
+    it off): the cover with only last week's funnel (metrics week_funnel). Writes scorecard-<key>-<D>-week.png."""
+    cov = (HERE / "cover.html").read_text(); tpl = (HERE / "template.html").read_text()
+    font = (HERE / "manrope.b64").read_text().strip()
+    key, name, since = setter(metrics)
+    data = dict(setter=dict(key=key, name=name, since=since), metrics=metrics, cover=dict(kpis=[], track=[]),
+                card=CARDS.get(key), draw=None, week_only=True)
+    i = cov.index("<script>"); cov_html, cov_js = cov[:i], cov[i:]
+    # template.html for its page styles only; its own cards and script are left out
+    head = tpl[:tpl.index('<div class="card" id="card1">')]
+    body = (head + cov_html + '\n<script type="application/json" id="scorecard-data">__DATA__</script>\n' + cov_js)
+    body = body.replace("__TITLE__", f"{name}'s Week").replace("__FONT__", font).replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
+    od = pathlib.Path(out_dir).resolve(); os.makedirs(od, exist_ok=True)
+    full = od / "_render_week.html"
+    full.write_text('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+                    '<style>html,body{margin:0}</style></head><body>' + body + "</body></html>")
+    png = str(od / f"scorecard-{key}-{metrics['date']}-week.png")
+    asyncio.run(_shot(str(full), [png]))
+    return png
+
 def build(metrics, out_dir, draw_week=None):
+    if not metrics.get("dialed") and metrics.get("week_funnel"):
+        return None, None, [build_week_only(metrics, out_dir)]
     tpl = (HERE / "template.html").read_text()
     cov = (HERE / "cover.html").read_text()
     font = (HERE / "manrope.b64").read_text().strip()
@@ -488,5 +511,7 @@ if __name__ == "__main__":
         i = args.index("--draw"); dw = json.load(open(args[i + 1])); del args[i:i + 2]
     m = json.load(open(args[0]))
     d, a, p = build(m, args[1], dw)
+    if d is None:   # Nov 30, 2026: funnel-only Monday card (no dials on the Friday)
+        print(json.dumps({"week_only": True, "pngs": p})); sys.exit(0)
     print(json.dumps({"win": d["win"], "fix": d["fix"], "fixes": d["cover"]["fixes"], "draw": d["draw"], "artifact_file": a, "pngs": p,
                       "daily_file": str(pathlib.Path(args[1]).resolve() / f"daily-{'' if setter(m)[0] == 'bali' else setter(m)[0] + '-'}{m['date']}.json")}))

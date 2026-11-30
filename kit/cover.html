@@ -186,6 +186,14 @@
       '. Outside your hours: '+(o.came_in||0)+' came in, '+(o.dialed||0)+' dialed, '+(o.set||0)+' set.</div>';
     $('c0week').style.display='';
   }
+  if(D.week_only){   // Nov 30, 2026 (Sheila): no dials on the Friday, so the Monday card is the funnel alone
+    var fw=function(s){var q=s.split('-');return new Date(Date.UTC(+q[0],+q[1]-1,+q[2])).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
+    $('c0title').textContent=D.setter.name+"'s Outbound Week: "+fw(W.start)+' to '+fw(W.end);
+    var dl=dd.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
+    $('c0meta').textContent=m.day_off?D.setter.name+' took '+dl+' off':'No Incomplete Typeform dials on '+dl;
+    document.querySelectorAll('#card0 .big2, #card0 > section').forEach(function(e){e.style.display='none'});
+    return;
+  }
   $('c0title').textContent=D.setter.name+"'s "+(CD?CD.day:'Day')+": "+dd.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
   var K={}; C.kpis.forEach(function(k){K[k.key]=k}); var T={}; (C.track||[]).forEach(function(k){T[k.key]=k});
   $('c0meta').textContent=m.dials+' dials to '+m.people_dialed+' leads'+(T.phone?' · '+T.phone.value+' on the phone':'')+' · '+m.first_call+' to '+m.last_call+' ET';

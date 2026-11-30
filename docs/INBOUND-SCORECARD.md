@@ -35,6 +35,8 @@ The Monday Incomplete Typeform card (day D = the Friday) also shows the week tha
 3. **You dialed:** of those, the ones he called after they came in, by the end of Saturday.
 4. **You set to a closer:** of those, the ones set to a closer by the end of Saturday (same set rule as the card).
 
+**Every Monday (Sheila, Nov 30, 2026), even with no Friday card:** when Jose made no Incomplete Typeform dials on the Friday, or took it off, `build.py` renders the funnel alone (`build_week_only()`, `scorecard-jose_it-<D>-week.png`, titled "Jose's Outbound Week: Nov 22 to Nov 28"), and the routine posts it to C0C9VANP6QN right after the no-dials or day-off line.
+
 The small print gives the leads that came in outside his hours (came in, dialed, set). Nov 22 to 28: 170 came in (all on Jose's list), 36 in his hours (Thanksgiving off), 9 dialed, 0 set; outside his hours 134, 5 dialed, 0 set.
 
 ## Top tiles (inbound cards)
