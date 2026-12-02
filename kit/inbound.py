@@ -5,8 +5,8 @@
 # An inbound set (Sheila, Nov 20, 2026): the lead booked the setter's intro call (a meeting on the setter's own calendar),
 # joined the Zoom (Close's Zoom integration shows someone besides the setter in the room, _zoom() in bali_cover.py), and
 # a closer meeting was booked within 24 hours after that Zoom started (or later, when the setter sent the lead a text or
-# email of their own after the Zoom and within 14 days before the booking). Not an inbound set: a lead on Jose's
-# Incomplete Typeform list (an outbound set, on his outbound card), or a lead who already had a closer meeting with the
+# email of their own after the Zoom and within 14 days before the booking). Not an inbound set: a lead on the setter's
+# Incomplete Typeform list (an outbound set, on their outbound card; Jose from Nov 20, Jordan from Dec 3, 2026, Sheila), or a lead who already had a closer meeting with the
 # same person before the intro call (a reschedule). One set per lead.
 # Dec 2, 2026 (Sheila): a set whose closer meeting was canceled afterwards still counts (the card shows the total). It is
 # tagged canceled when that meeting was canceled and the lead has no other closer meeting still on (never showed to a
@@ -138,7 +138,7 @@ def inbound_sets(D, U, start, it_leads):
         if z and z[2] and z[0] < b: joined[y['lead_id']].append((z[0], pt(y['date_created'])))
     out = []
     for l, zs in joined.items():
-        if l in it_leads: continue                  # Incomplete Typeform lead: an outbound set (Jose's outbound card)
+        if l in it_leads: continue                  # Incomplete Typeform lead: an outbound set (the setter's outbound card)
         lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
         for y in lm: y['_t'] = pt(y['date_created'])
         cl = sorted([x for x in lm if x.get('user_id') in CLOSERS], key=lambda x: x['_t'])   # canceled too (Dec 2, 2026)
@@ -316,7 +316,8 @@ def run_inbound(D, key, flags_dir=None, now=None):
     if cfg['outbound']:
         use_setter(key)
         osets = closer_sets(D); ocl = closes_to_date(D); since = CLOSES_FROM.isoformat()
-    it_leads = list_leads(U, AB_USER_FIELD) if key == 'jose' else set()
+    # Dec 2, 2026 (Sheila): Jordan's Incomplete Typeform sets leave his inbound card too, from the Dec 3 run (Jose's since Nov 20)
+    it_leads = list_leads(U, AB_USER_FIELD) if key in ('jose', 'jordan') else set()
     BALI = U; SETTER = dict(key=key, name=cfg['name']); STEPS_FROM = IN_FROM
     if cfg['outbound']:
         # Nov 26, 2026 (Sheila): an inbound set (from Nov 16) is not also an outbound set, and its close is not an
