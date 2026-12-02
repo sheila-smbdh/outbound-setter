@@ -37,6 +37,7 @@ def main():
             if x['verdict'] == 'off': continue
             hand = 'None due' if not x['steps_due'] else ('Met' if x['steps_done'] >= x['steps_due'] else 'Missed')
             days.append(dict(day=x['date'], setter=key, intro_calls=x.get('calls'), inbound_sets=x['sets'],
+                             sets_canceled=x.get('sets_canceled', 0),   # Dec 2, 2026 (Sheila)
                              inbound_sets_week=r['sets_week'] if x['date'] == r['date'] else None,
                              booked_calls=x.get('booked'), scheduled_calls=x.get('scheduled'), live_calls=x.get('live'),
                              steps_due=x['steps_due'], steps_done=x['steps_done'], handoff=hand,
@@ -57,7 +58,7 @@ def main():
             cell = lambda k: ('ok' if st[k]['done'] else 'miss') if k in st else ('later' if k in ('day_before', 'morning_of') else 'na')
             rw = rows.get(s['lead_id']) if s['set_day'] == r['date'] else None
             sets.append(dict(setter=key, lead_id=s['lead_id'], set_day=s['set_day'], lead_name=s['name'], closer=s['closer'],
-                             set_at=s['set_at'], call_at=s['call_at'], email=cell('email'), note=cell('note'),
+                             set_at=s['set_at'], call_at=s['call_at'], canceled=bool(s.get('canceled')), email=cell('email'), note=cell('note'),
                              day_before=cell('day_before'), day_of=cell('morning_of'),
                              price=rw.get('price') if rw else None, booking=rw.get('booking') if rw else None,
                              last_run_id=a.run_id, updated_at=now))
