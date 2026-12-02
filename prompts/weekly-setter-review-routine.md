@@ -6,6 +6,8 @@ It runs after the 9am inbound scorecards run, which saves Friday's numbers to Su
 
 Connectors the routine needs: **Slack** (posts as Sheila) and GitHub access to this repo. Supabase setter-data is reached through the environment's proxy (no connector). No Close, no Calendly, no Google Sheets.
 
+Trigger id `trig_01Xyh1Q9q6rfiDM5gb5xZyYa`, created Dec 2, 2026; first run Mon Dec 7, 2026 (covers Nov 30 - Dec 4). It was created without connectors (this session couldn't pass them on): add Slack and GitHub in the claude.ai Routines settings.
+
 Standing approval: "Standing approval: weekly setter review" in Sheila's global CLAUDE.md (installed by her environment's setup script).
 
 Stored prompt, word for word:
