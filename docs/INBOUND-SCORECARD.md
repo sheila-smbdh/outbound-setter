@@ -21,8 +21,10 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | Card | Who | KPIs | Draw |
 |---|---|---|---|
 | Inbound | Jose Rodriguez, Jordan Kempster | 1 handoff steps 100%, 2 no price, 3 no direct-to-closer booking | Yes, weekly; a compliant day needs all 3 |
-| Inbound | Dave (David Martin, Close user `user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26`) | Same 3 KPIs | No draw; no draw wording, no outbound tile |
+| Inbound | Dave (David Martin, Close user `user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26`) | Same 3 KPIs | No draw. **No card posted from Dec 1, 2026** (see below) |
 | Incomplete Typeform outbound | Jose | Same tiles as the Welcome Series v5 card | Tracked only, no effect on KPIs or the draw |
+
+Dave (Sheila, Dec 2, 2026): from the Dec 1, 2026 card on, Dave gets no inbound card and no day-off line in #setter-sync. The routine still runs `run_inbound.py` for him and saves his days to Supabase, so his history continues; it does not render or post his card. Jay and Sheila agreed this Dec 1, 2026.
 
 No Incomplete Typeform dials on the day (Sheila, Nov 25, 2026): no card; the routine posts one line to C0C9VANP6QN instead, "@Jose @Jay @Sheila No Incomplete Typeform outbound dials were made on Tuesday, Nov 24.", so Jay and Sheila see the outbound activity every day.
 
@@ -33,7 +35,7 @@ No Incomplete Typeform dials on the day (Sheila, Nov 25, 2026): no card; the rou
 
 ## Booked, scheduled and live calls (Sheila, Nov 23, 2026)
 
-Three blue tiles under the sets tiles on every inbound card (Jose, Jordan, Dave). Tracked only: no target, no green or red. Counted for the card's day, one per lead, from every call on the setter's own calendar (intro calls and the setter's follow-ups). `call_counts()` in `kit/inbound.py`.
+Three blue tiles under the sets tiles on every inbound card (Jose, Jordan; Dave's are in Supabase only from Dec 1, 2026). Tracked only: no target, no green or red. Counted for the card's day, one per lead, from every call on the setter's own calendar (intro calls and the setter's follow-ups). `call_counts()` in `kit/inbound.py`.
 
 - **Booked:** every lead with a call on the setter's calendar starting that day, canceled or not. A rebooked call counts again on its new day.
 - **Scheduled:** booked, minus:
@@ -95,7 +97,7 @@ Only inbound sets count. Reminders still owed on old Welcome Series outbound set
 
 - Jose and Jordan are eligible for a week's draw when **every weekday, Monday to Friday, is compliant** on all 3 KPIs. Draw weeks start **Mon Nov 23, 2026**. Dave has no draw.
 - **Days off and no-call days (Sheila, Nov 27, 2026).** Replaces "a weekday with no intro calls, no inbound sets and no handoff steps due is not compliant" (Jose took Thanksgiving, Nov 26, off and still got a card with 0 of everything, marked not compliant for "no intro calls").
-  - **Day off:** the routine reads #sales-time-off (`C0BNBF35K7D`, the "Sales Time Off" form: first and last day off, inclusive) for Jose, Jordan and Dave and writes them into `flags/<d>.json` ("off"). On a day off the setter gets no card: the routine posts "Jose took Thursday, Nov 26 off - no calls" to #setter-sync (for Jose also to `C0C9VANP6QN`, in place of his outbound card or no-dials line). Later cards that week show the day as "-". The tracker says "Day off". A post whose note says half day, morning or afternoon is not a day off. If the setter worked anyway (made a set, or Messi flagged a price or booking that day), the day is judged as usual. Reminders that fell due on the day off are not counted as misses.
+  - **Day off:** the routine reads #sales-time-off (`C0BNBF35K7D`, the "Sales Time Off" form: first and last day off, inclusive) for Jose, Jordan and Dave and writes them into `flags/<d>.json` ("off"). On a day off the setter gets no card: the routine posts "Jose took Thursday, Nov 26 off - no calls" to #setter-sync (for Jose also to `C0C9VANP6QN`, in place of his outbound card or no-dials line; no line for Dave from Dec 1, 2026). Later cards that week show the day as "-". The tracker says "Day off". A post whose note says half day, morning or afternoon is not a day off. If the setter worked anyway (made a set, or Messi flagged a price or booking that day), the day is judged as usual. Reminders that fell due on the day off are not counted as misses.
   - **No calls:** a weekday with no intro calls, no sets and no handoff steps due is "No calls": not compliant and not a miss (gray on the card, "No calls" in the tracker). Any missed step, price or booking still makes it not compliant.
   - **Draw week:** a week with a day off or a no-calls day and no other misses shows "Review: day off or no calls" until Sheila or Jay set the week's override. Any not-compliant day still makes it "Not eligible".
 - A day Messi's price or booking check didn't come in for is "Not checked" (not compliant, not missed) until Messi reports it or Sheila or Jay override it. Each run refreshes every day of the week so far, so a late Messi report fixes the day on the next run.
