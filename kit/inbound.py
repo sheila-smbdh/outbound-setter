@@ -6,8 +6,12 @@
 # joined the Zoom (Close's Zoom integration shows someone besides the setter in the room, _zoom() in bali_cover.py), and
 # a closer meeting was booked within 24 hours after that Zoom started (or later, when the setter sent the lead a text or
 # email of their own after the Zoom and within 14 days before the booking). Not an inbound set: a lead on Jose's
-# Incomplete Typeform list (an outbound set, on his outbound card), a lead who already had a closer meeting with the same
-# person before the intro call (a reschedule), or a canceled closer meeting. One set per lead.
+# Incomplete Typeform list (an outbound set, on his outbound card), or a lead who already had a closer meeting with the
+# same person before the intro call (a reschedule). One set per lead.
+# Dec 2, 2026 (Sheila): a set whose closer meeting was canceled afterwards still counts (the card shows the total). It is
+# tagged canceled when that meeting was canceled and the lead has no other closer meeting still on (never showed to a
+# closer call); it owes the handoff email and closer note on the set day, and no reminder texts (lead_steps skips
+# canceled meetings). Until Dec 2 a canceled closer meeting was not a set.
 # Nov 26, 2026 (Sheila): the setter's calls before the intro no longer make it an outbound set (Eeshan Ahuja, Jordan,
 # Nov 25: booked his intro Nov 19, no-showed Nov 20, Jordan called to chase him, rebooked, joined Nov 25, booked Omar).
 # Only the Zoom counts as talking to the lead. A lead who booked an intro, never joined a Zoom, and booked a closer
@@ -114,6 +118,12 @@ def _booked_day(h, d):
     return etd(pt(x['date_created'])), _dead_meeting(x)
 
 
+def _set_name(x):
+    """The lead's name from a closer meeting's title (\"<lead> and <closer>\"), without Close's \"Canceled: \" prefix."""
+    t = (x.get('title') or '').split(' and ')[0].strip()
+    return t[len('canceled:'):].strip() if t.lower().startswith('canceled:') else t
+
+
 def inbound_sets(D, U, start, it_leads):
     """Inbound sets whose closer meeting was booked from day `start` through D, for setter user U.
     Returns [dict(lead_id, name, set_t, closer, intro_t)] sorted by set time."""
@@ -131,8 +141,7 @@ def inbound_sets(D, U, start, it_leads):
         if l in it_leads: continue                  # Incomplete Typeform lead: an outbound set (Jose's outbound card)
         lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
         for y in lm: y['_t'] = pt(y['date_created'])
-        cl = sorted([x for x in lm if x.get('user_id') in CLOSERS and not (x.get('title') or '').lower().startswith('canceled')],
-                    key=lambda x: x['_t'])
+        cl = sorted([x for x in lm if x.get('user_id') in CLOSERS], key=lambda x: x['_t'])   # canceled too (Dec 2, 2026)
         if not cl: continue
         oc = _q(get_all, '/activity/call/', {'lead_id': l, '_fields': 'id,date_created,direction,user_id,call_method'})
         msgs = None
@@ -152,8 +161,10 @@ def inbound_sets(D, U, start, it_leads):
             first_intro = min(i for _, i in zs)
             if any(y.get('user_id') in CLOSERS and y['_t'] < first_intro and same_person(y, x) for y in lm):
                 break                               # already had a closer meeting with this person: a reschedule
-            out.append(dict(lead_id=l, name=(x.get('title') or '').split(' and ')[0].strip() or l, set_t=x['_t'],
-                            closer=x.get('user_name') or '', intro_t=zt, meeting=x))
+            dead = lambda y: (y.get('title') or '').lower().startswith('canceled') or _dead_meeting(y)
+            canceled = dead(x) and not any(y.get('user_id') in CLOSERS and not dead(y) and y['_t'] >= x['_t'] for y in lm)
+            out.append(dict(lead_id=l, name=_set_name(x) or l, set_t=x['_t'],
+                            closer=x.get('user_name') or '', intro_t=zt, meeting=x, canceled=canceled))
             break                                   # one set per lead
     # Phone-only (Sheila, Nov 26, 2026): flag, don't count. The lead booked an intro on the setter's calendar, never joined
     # a Zoom, and a closer meeting was booked within 24 hours after a phone conversation with the setter.
@@ -351,6 +362,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
         fl = _flags(flags_dir, d)
         ph = _price_kept(_mine(fl['price']['hits'], key), d); bh = book_by_day.get(d, [])
         n_sets = sum(1 for s in ledger if etd(s['set_t']) == d)
+        n_canc = sum(1 for s in ledger if etd(s['set_t']) == d and s.get('canceled'))
         hand_ok = all(x['done'] for x in due)
         calls = len(zoom_by_day.get(d, []))
         idle = not calls and not n_sets and not due
@@ -362,7 +374,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
         elif not fl['price']['checked'] or not fl['booking']['checked']: v = 'unchecked'
         else: v = 'yes'
         cc = call_counts(d, U, week_ms) if d >= IN_FROM else None   # booked, scheduled, live (Sheila, Nov 23, 2026)
-        days.append(dict(date=d.isoformat(), dow=d.strftime('%a'), verdict=v, sets=n_sets, steps_due=len(due), calls=calls, idle=idle, pto=pto,
+        days.append(dict(date=d.isoformat(), dow=d.strftime('%a'), verdict=v, sets=n_sets, sets_canceled=n_canc, steps_due=len(due), calls=calls, idle=idle, pto=pto,
                          booked=cc['booked'] if cc else None, scheduled=cc['scheduled'] if cc else None,
                          live=cc['live'] if cc else None, call_rows=cc['rows'] if cc else [],
                          steps_done=sum(x['done'] for x in due), price=ph, booking=bh,
@@ -374,6 +386,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
     res['day_off'] = bool(today and today['verdict'] == 'pto')
     res['sets_today'] = sum(1 for s in ledger if etd(s['set_t']) == D)
     res['sets_week'] = sum(1 for s in ledger if mon <= etd(s['set_t']) <= D)
+    res['sets_canceled_today'] = sum(1 for s in ledger if etd(s['set_t']) == D and s.get('canceled'))
     # table rows: sets made on D, then earlier sets with a reminder due on D
     flags = _flags(flags_dir, D)
     ph = _price_kept(_mine(flags['price']['hits'], key), D); bh = book_by_day.get(D, [])
@@ -403,7 +416,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
     res['rows'] = rows
     # every inbound set in the look-back window, for Supabase (inbound_sc_sets)
     res['ledger'] = [dict(lead_id=x['lead_id'], name=x['name'], closer=x['closer'], set_at=x['set_t'].isoformat(),
-                          set_day=etd(x['set_t']).isoformat(), call_at=x['call'].isoformat() if x.get('call') else None,
+                          set_day=etd(x['set_t']).isoformat(), canceled=bool(x.get('canceled')), call_at=x['call'].isoformat() if x.get('call') else None,
                           steps=[dict(step=y['step'], due=y['due'].isoformat(), done=y['done']) for y in x['steps']])
                      for x in ledger]
     # leads Messi flagged that aren't sets on the table (price came up on a call that didn't book)

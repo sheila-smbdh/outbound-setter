@@ -58,7 +58,9 @@ Same rules as the outbound card's sets (`_bookings` in `kit/bali_metrics.py`), p
 
 If 1 to 3 hold but the note or the email is missing, it still counts as the setter's set, and the missing step shows as a red miss (Sheila, Nov 20).
 
-Not an inbound set: a lead on Jose's Incomplete Typeform list (an outbound set, on his outbound card), a lead who already had a call with the same closer before the intro call (a reschedule), or a canceled closer meeting. One set per lead.
+Not an inbound set: a lead on Jose's Incomplete Typeform list (an outbound set, on his outbound card), or a lead who already had a call with the same closer before the intro call (a reschedule). One set per lead.
+
+**Dec 2, 2026 (Sheila): canceled sets count.** A set whose closer meeting was canceled afterwards stays a set, so the cards show the total. It is tagged canceled when the closer meeting was canceled and the lead has no other closer meeting still on (never showed to a closer call); a rebooked closer call is not a cancel. A canceled set owes the handoff email and closer note on the set day, and no reminder texts. Each day's canceled count is `sets_canceled` in the card JSON and Supabase. Until Dec 2 a canceled closer meeting was not a set (Drew Davis, Jose, Nov 19, was dropped that way). Effect when it went in: November has 6 canceled sets (Jose 3, Jordan 1, Dave 2) out of 50; Jose's and Jordan's had the email and note done, so no verdict changed; Dave's Justin Lippold (Nov 30) shows the email and note missed.
 
 **Nov 26, 2026 (Sheila): no outbound carve-out.** Jordan does no outbound and Jose's only outbound is the Incomplete Typeform list, so a lead who booked the setter's intro call, joined the Zoom and booked a closer within 24 hours is the setter's inbound set even if the setter called the lead before. Until then, a setter's dial in the 14 days before the intro made it an outbound set; that dropped Eeshan Ahuja (Jordan, Nov 25: booked his intro Nov 19, no-showed Nov 20, Jordan called to chase him, rebooked, joined Nov 25 and booked Omar Kaddoura 14 minutes later).
 
@@ -119,11 +121,12 @@ Every run records everything in setter-data (`suoblmuvrmyfmuvlhqce`), tables in 
 
 | Table | One row per |
 |---|---|
-| `inbound_sc_days` | setter (Jose, Jordan, Dave) per weekday: intro calls, sets, booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
-| `inbound_sc_sets` | inbound set: lead, closer, set and call times, each handoff step, price and booking |
+| `inbound_sc_days` | setter (Jose, Jordan, Dave) per weekday: intro calls, sets, sets canceled (Dec 2, 2026), booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
+| `inbound_sc_sets` | inbound set: lead, closer, set and call times, each handoff step, price and booking, canceled (Dec 2, 2026) |
 | `inbound_sc_calls` | lead per day on the setter's calendar: scheduled, live, why removed |
 | `outbound_sc_days` | Jose's Incomplete Typeform card per day (key numbers and the full metrics) |
 | `inbound_sc_runs` | run: card day, status, summary |
+| `inbound_sc_weeks` (view) | setter and team per Mon-Fri week: booked, scheduled, live, show rate (live / scheduled), total sets, sets canceled (Dec 2, 2026) |
 | `inbound_sc_feedback` | setter's claim in a card thread, Sheila's or Jay's decision, what changed |
 
 Rows are upserted on their keys, so a rerun or a correction replaces them in place.

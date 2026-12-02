@@ -65,3 +65,24 @@ create table if not exists public.inbound_sc_feedback (  -- setters' replies on 
   commit_sha text, days_rerun jsonb,
   last_run_id text, updated_at timestamptz default now()
 );
+
+-- Dec 2, 2026 (Sheila): canceled sets count as sets; record how many were canceled, and a weekly team view.
+-- Run once in the SQL editor, after the tables above.
+alter table public.inbound_sc_days add column if not exists sets_canceled int;
+alter table public.inbound_sc_sets add column if not exists canceled boolean;
+
+create or replace view public.inbound_sc_weeks as      -- one row per setter (and 'team') per Mon-Fri week
+with d as (
+  select date_trunc('week', day)::date as week_start, setter,
+         booked_calls, scheduled_calls, live_calls, inbound_sets, sets_canceled
+  from public.inbound_sc_days where extract(isodow from day) between 1 and 5
+), g as (
+  select week_start, coalesce(setter, 'team') as setter,
+         sum(booked_calls)::int as booked, sum(scheduled_calls)::int as scheduled, sum(live_calls)::int as live,
+         sum(inbound_sets)::int as total_sets, sum(sets_canceled)::int as sets_canceled
+  from d group by grouping sets ((week_start, setter), (week_start))
+)
+select week_start, (week_start + 4) as week_end, setter, booked, scheduled, live,
+       case when scheduled > 0 then round(live::numeric / scheduled, 3) end as show_rate,
+       total_sets, sets_canceled
+from g;
