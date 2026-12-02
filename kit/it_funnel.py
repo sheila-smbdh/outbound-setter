@@ -10,9 +10,11 @@
 #   before that. A week belongs to the month its Thursday falls in ("Week N of <Month>").
 # Monthly (--month): SEND is the first weekday of a month; it covers the whole calendar month before, vs. the month
 #   before that.
-# Steps: leads came in (came_in_day in the period, split by assigned setter); dialed (first dial by the end of the period,
-#   any hour); set to a closer (outbound set by the end of the period). Each lead counted once, under its assigned setter.
-# Leads are saved from START (Sun Nov 29, 2026; Sheila, Dec 2, 2026), no earlier. A period that starts before START gets no card
+# Steps (Sheila, Dec 2, 2026: count dials and sets when they happen): leads came in (came_in_day in the period); dialed
+#   (leads whose first dial was in the period, whenever they came in, any hour); set to a closer (leads whose outbound set
+#   was in the period). Each lead counted once per step, under its assigned setter. A lead can come in one week and be
+#   dialed or set the next: it shows on the next card, and a posted card never changes.
+# Cards start with the period that starts on or after START (Sun Nov 29, 2026; Sheila, Dec 2, 2026). A period that starts before START gets no card
 #   (skip true); the comparison shows only when the period before starts on or after START.
 import sys, json, datetime as dt, pathlib, re, asyncio, calendar, html
 from zoneinfo import ZoneInfo
@@ -39,7 +41,9 @@ def frame(send, monthly):
 def plan(send, monthly):
     a, b, pa, pb = frame(send, monthly)
     # Supabase returns at most 1000 rows per request: one command per page, each saved as leads-<offset>.json
-    url = f"{BASE}/outbound_sc_leads?select={COLS}&came_in_day=gte.{pa.isoformat()}&came_in_day=lte.{b.isoformat()}&order=lead_id"
+    # leads that came in up to 62 days before the period before (the daily run re-saves that window) can be dialed or set in it
+    lo = pa - dt.timedelta(days=62)
+    url = f"{BASE}/outbound_sc_leads?select={COLS}&came_in_day=gte.{lo.isoformat()}&came_in_day=lte.{b.isoformat()}&order=lead_id"
     print('\n'.join(f'curl -s "{url}&limit=1000&offset={o}" -o leads-{o}.json -w "%{{http_code}}\\n"' for o in range(0, 4000, 1000)))
 
 
@@ -50,14 +54,14 @@ def ts(s): return dt.datetime.fromisoformat(s.replace('Z', '+00:00')) if s else 
 
 
 def tally(rows, a, b):
-    end = end_of(b); out = {}
+    beg, end = end_of(a - dt.timedelta(days=1)), end_of(b); out = {}
+    inside = lambda s: bool(s) and beg <= ts(s) < end
     for step in ('came', 'dialed', 'sets'): out[step] = {k: 0 for k, _, _ in SETTERS + [(None, '', '')]}
     for r in rows:
-        if not (a.isoformat() <= r['came_in_day'] <= b.isoformat()): continue
         k = r.get('setter') if r.get('setter') in ('jose', 'jordan') else None
-        out['came'][k] += 1
-        if r.get('first_dial_at') and ts(r['first_dial_at']) < end: out['dialed'][k] += 1
-        if r.get('set_at') and ts(r['set_at']) < end: out['sets'][k] += 1
+        if a.isoformat() <= r['came_in_day'] <= b.isoformat(): out['came'][k] += 1
+        if inside(r.get('first_dial_at')): out['dialed'][k] += 1
+        if inside(r.get('set_at')): out['sets'][k] += 1
     return out
 
 
@@ -70,7 +74,7 @@ def rng(a, b, dow=False):
 def build(leads_p, send, out_dir, monthly):
     a, b, pa, pb = frame(send, monthly)
     if a < START:
-        print(json.dumps(dict(skip=True, reason=f'leads are saved from {START.isoformat()}; this period starts {a.isoformat()}'), indent=1))
+        print(json.dumps(dict(skip=True, reason=f'cards start with the period starting {START.isoformat()}; this one starts {a.isoformat()}'), indent=1))
         return
     rows = []
     src = pathlib.Path(leads_p)
@@ -126,7 +130,7 @@ def build(leads_p, send, out_dir, monthly):
         eyebrow = 'Incomplete Typeform outbound · monthly management view'
         h1 = f"Month of {a.strftime('%B')} <span>({rng(a, b)})</span>"
         vs = f"vs. {pa.strftime('%B')}" if has_prev else f"no {pa.strftime('%B')} data (leads saved from {START.strftime('%b')} {START.day})"
-        by, per = 'by the end of the month', 'vs. the month before. The whole calendar month, every day'
+        by, per = 'during the month', 'vs. the month before. The whole calendar month, every day'
         stem = f"it-funnel-monthly-{a.strftime('%Y-%m')}"
     else:
         th = a + dt.timedelta(days=4); n = (th.day - 1) // 7 + 1
@@ -134,12 +138,13 @@ def build(leads_p, send, out_dir, monthly):
         h1 = f"Week {n} of {th.strftime('%B')} <span>({rng(a, b, dow=True)})</span>"
         vs = (f"vs. the week before ({rng(pa, pb)})" if has_prev
               else f"no data for the week before (leads saved from {START.strftime('%b')} {START.day})")
-        by, per = 'by the end of Saturday', 'vs. the week before. Weeks run Sunday to Saturday'
+        by, per = 'during the week', 'vs. the week before. Weeks run Sunday to Saturday'
         stem = f"it-funnel-weekly-{a.isoformat()}"
     foot = ("Leads came in: every lead that entered the Incomplete Typeform list, split by the setter it is assigned to (Close "
-            "field Incomplete Typeform User), any time of day. Dialed and set to a closer: those same leads, at any hour, each lead "
-            f"counted once, under the setter it is assigned to, {by}. Set to a closer: outbound sets only. Set rate = sets ÷ leads "
-            f"dialed. Changes are for the team, {per}. From Supabase (outbound_sc_leads).")
+            f"field Incomplete Typeform User), any time of day. Dialed: leads first dialed {by}, whenever they came in, any hour. "
+            f"Set to a closer: leads set to a closer {by} (outbound sets only). Each lead counted once per step, under the setter "
+            f"it is assigned to. Of leads dialed = dialed ÷ came in; set rate = sets ÷ dialed. Changes are for the team, {per}. "
+            "From Supabase (outbound_sc_leads).")
 
     css = "".join(re.findall(r"<style>.*?</style>", (HERE / "template.html").read_text(), re.S)).replace(
         "__FONT__", (HERE / "manrope.b64").read_text().strip())
@@ -166,7 +171,7 @@ def build(leads_p, send, out_dir, monthly):
     page = f"""<!doctype html><html data-theme="light"><head><meta charset="utf-8"><title>Incomplete Typeform funnel</title>{css}</head><body>
 <div class="card" id="c"><div><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1>
 <div class="meta">Sent {send.strftime('%A')}, {send.strftime('%b')} {send.day}, {send.year}</div></div>
-<p class="sub">Team funnel (Jose and Jordan), {html.escape(vs)}. Each step counts the leads from the step above.</p>
+<p class="sub">Team funnel (Jose and Jordan), {html.escape(vs)}. Dials and sets count in the {'month' if monthly else 'week'} they happened, whenever the lead came in.</p>
 <div class="gb">{body}</div>
 <div class="lg">{legend}</div>
 <p class="ft">{foot}</p>

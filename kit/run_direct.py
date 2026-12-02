@@ -9,7 +9,7 @@ ap.add_argument('date'); ap.add_argument('keys', nargs='*', default=['jose', 'jo
 ap.add_argument('--out', default='..')
 # Dec 2, 2026 (Sheila): --leads Y (yesterday, ET) also writes it-leads.json, one row per Incomplete Typeform lead that came in
 # from LEADS_START through Y, for Supabase public.outbound_sc_leads (the weekly/monthly funnel card, kit/it_funnel.py).
-ap.add_argument('--leads'); ap.add_argument('--leads-start', default='2026-11-29')
+ap.add_argument('--leads'); ap.add_argument('--leads-start', default='2026-11-11')
 a = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__))
 G = {'__name__': 'kit', 'dt': dt, 'json': json}
@@ -29,7 +29,7 @@ for key in [k for k in a.keys if k != 'none']:   # 'none': only the --leads step
 print(json.dumps(res, indent=1))
 
 if a.leads:
-    # One row per Incomplete Typeform lead (entered AB_SEQ) from LEADS_START (Sun Nov 29, 2026, nothing earlier; Sheila, Dec 2, 2026) through Y.
+    # One row per Incomplete Typeform lead (entered AB_SEQ) from LEADS_START (Nov 11, 2026, when the Incomplete Typeform card started: earlier leads can still be dialed or set in a card's week, Sheila, Dec 2, 2026) through Y.
     # came_in_at: first entry into the list on/after LEADS_START. setter: Close field Incomplete Typeform User (jose,
     # jordan, or None). Dialed: first outbound call by the assigned setter at/after came_in_at, any hour. Set: the first
     # outbound set to a closer credited to the assigned setter on/after came_in_day, same rule as the daily Incomplete
