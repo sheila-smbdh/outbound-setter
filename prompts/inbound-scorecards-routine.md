@@ -1,6 +1,6 @@
 # Routine: inbound setter scorecards (Nov 20, 2026, Sheila)
 
-Weekdays at 9:00am ET (`CRON_TZ=America/New_York 0 9 * * 1-5`; the first run time came back as 9:07am), a fresh cloud session in this repo's environment builds:
+Weekdays at 7:00am ET (`CRON_TZ=America/New_York 0 7 * * 1-5`; moved from 9am on Dec 2, 2026, Sheila), a fresh cloud session in this repo's environment builds:
 
 - the inbound cards for Jose and Jordan, posted only to #setter-sync (`C095GLLCU2U`), as Jay (from the Dec 3, 2026 run, Sheila, Dec 2, 2026: through Composio's Slack connection for Jay, U06Q63DTS13, not the Slack connector, which posts as Sheila; day-off lines there too), and
 - Jose's Incomplete Typeform outbound card, sent only to Sheila's own DM (`D0BLE68V517`); on a day Jose made no Incomplete Typeform dials, one plain line there instead. Until Dec 2, 2026 these went to the outbound channel (`C0C9VANP6QN`); from the Dec 3 run nothing goes there (Sheila, Dec 2, 2026).

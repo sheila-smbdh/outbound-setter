@@ -1,6 +1,6 @@
 # Inbound setter scorecards: data sources (Sheila, Nov 20, 2026)
 
-Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delivery: the routine in `prompts/inbound-scorecards-routine.md` (weekdays 9am ET; inbound cards to #setter-sync `C095GLLCU2U`, posted as Jay from Dec 3, 2026 through his Composio Slack connection (Sheila, Dec 2, 2026; as Sheila before), Jose's outbound card to Sheila's own DM `D0BLE68V517` from Dec 3, 2026, `C0C9VANP6QN` before), created paused; Messi's two reports were fixed Nov 23, 2026, and Sheila turns the routine on.
+Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delivery: the routine in `prompts/inbound-scorecards-routine.md` (weekdays 7am ET from Dec 3, 2026, 9am before; inbound cards to #setter-sync `C095GLLCU2U`, posted as Jay from Dec 3, 2026 through his Composio Slack connection (Sheila, Dec 2, 2026; as Sheila before), Jose's outbound card to Sheila's own DM `D0BLE68V517` from Dec 3, 2026, `C0C9VANP6QN` before), created paused; Messi's two reports were fixed Nov 23, 2026, and Sheila turns the routine on.
 
 ## Files
 
@@ -78,7 +78,7 @@ Only inbound sets count. Reminders still owed on old Welcome Series outbound set
 
 ## KPI 2: price (Messi, #ai-call-review-test `C0C3JB44155`)
 
-- Nov 23, 2026 (Sheila): fixed. One top-level "Setter Program Price Check · <date>" post per day, the day after, with "no price dropped, all clear" or the alerts. It runs at 5am ET (Sheila, Nov 23; the Nov 22 one posted at 11:05am only because of testing), before the 9am routine. No post for a day means price shows "not checked" for it.
+- Nov 23, 2026 (Sheila): fixed. One top-level "Setter Program Price Check · <date>" post per day, the day after, with "no price dropped, all clear" or the alerts. It runs at 5am ET (Sheila, Nov 23; the Nov 22 one posted at 11:05am only because of testing), before the 7am routine. No post for a day means price shows "not checked" for it.
 
 - Messi's setter price job (`d054ebfd6f6c`) checks the previous day's calls for Dave, Jose and Jordan: Zoom recordings for inbound, Close call transcripts for Jose's outbound.
 - It flags only a concrete dollar amount for the program (Messi learned rule #67). Sheila's approved wording for the price question is not a miss (#66).
