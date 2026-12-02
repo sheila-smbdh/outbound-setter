@@ -1,6 +1,6 @@
 # Inbound setter scorecards: data sources (Sheila, Nov 20, 2026)
 
-Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delivery: the routine in `prompts/inbound-scorecards-routine.md` (weekdays 9am ET; inbound cards to #setter-sync `C095GLLCU2U`, Jose's outbound card to Sheila's own DM `D0BLE68V517` from Dec 3, 2026, `C0C9VANP6QN` before), created paused; Messi's two reports were fixed Nov 23, 2026, and Sheila turns the routine on.
+Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delivery: the routine in `prompts/inbound-scorecards-routine.md` (weekdays 9am ET; inbound cards to #setter-sync `C095GLLCU2U`, posted as Jay from Dec 3, 2026 through his Composio Slack connection (Sheila, Dec 2, 2026; as Sheila before), Jose's outbound card to Sheila's own DM `D0BLE68V517` from Dec 3, 2026, `C0C9VANP6QN` before), created paused; Messi's two reports were fixed Nov 23, 2026, and Sheila turns the routine on.
 
 ## Files
 
