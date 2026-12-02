@@ -293,7 +293,17 @@ def call_counts(D, U, ms=None):
                 if row['live']: row['scheduled'] = True
                 row['removed'] = None if row['scheduled'] else (row['removed'] or c.get('reason'))
         rows.append(row)
-    rows.sort(key=lambda r: r['lead'])
+    # Dec 2, 2026 (Sheila): one call per person. Close can hold two or three lead records for the same person, each with
+    # its own copy of the same calendar booking (Darryl Tyson, Jose, Nov 13: three leads, one 11am call). Rows with the
+    # same name and start time are one call: live or scheduled if any copy is; the other lead ids go in 'dupes'.
+    one = {}
+    for r in rows:
+        k = (' '.join((r['lead'] or '').lower().split()), r['start'])
+        if k not in one: one[k] = r; continue
+        m = one[k]; m.setdefault('dupes', []).append(r['lead_id'])
+        m['live'] = m['live'] or r['live']; m['scheduled'] = m['scheduled'] or r['scheduled'] or m['live']
+        if m['scheduled']: m['removed'] = None
+    rows = sorted(one.values(), key=lambda r: r['lead'])
     return dict(booked=len(rows), scheduled=sum(r['scheduled'] for r in rows), live=sum(r['live'] for r in rows),
                 rows=rows)
 
