@@ -43,8 +43,8 @@ create table if not exists public.inbound_sc_calls (   -- one row per lead per d
   primary key (day, setter, lead_id)
 );
 
-create table if not exists public.outbound_sc_days (   -- Jose's Incomplete Typeform outbound card
-  day date not null, setter text not null,             -- jose_it
+create table if not exists public.outbound_sc_days (   -- Incomplete Typeform outbound cards
+  day date not null, setter text not null,             -- jose_it, jordan_it (from Dec 3, 2026)
   dials int, leads_dialed int, speed_pct int, pickup_pct int, connect_pct int,
   vm_pct int, text_pct int, dd_pct int, handoff_due int, handoff_done int,
   sets_to_closer int, sets_since_start int, closes_since_start int,

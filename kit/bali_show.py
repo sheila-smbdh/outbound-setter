@@ -46,7 +46,11 @@ SETTERS = dict(
                  hours=[(dt.date(2026, 10, 20), 'America/New_York', '10:30', '18:30', 'ET')]),
     jordan=dict(name='Jordan', speed_min=20, user='user_3IrYZLUcCBZrg2mb49wCybrxGBFTCxa5eqTHhE1ApuC', since=dt.date(2026, 10, 20), merge_ab=True,
                 hours=[(dt.date(2026, 10, 20), 'America/Denver', '09:00', '17:00', 'MT'),
-                       (dt.date(2026, 11, 1), 'America/Chicago', '09:00', '17:00', 'CT')]))
+                       (dt.date(2026, 11, 1), 'America/Chicago', '09:00', '17:00', 'CT')]),
+    # Dec 2, 2026 (Sheila): Jordan's Incomplete Typeform outbound card, same rules as jose_it (from the Dec 3 run).
+    jordan_it=dict(name='Jordan', speed_min=20, user='user_3IrYZLUcCBZrg2mb49wCybrxGBFTCxa5eqTHhE1ApuC', since=dt.date(2026, 11, 11), ab_only=True,
+                   hours=[(dt.date(2026, 10, 20), 'America/Denver', '09:00', '17:00', 'MT'),
+                          (dt.date(2026, 11, 1), 'America/Chicago', '09:00', '17:00', 'CT')]))
 SETTER = dict(key='bali', **SETTERS['bali'])
 
 def use_setter(key):
@@ -57,7 +61,7 @@ def use_setter(key):
     BALI = s['user']; LIST = list_leads(s['user']); CLOSES_FROM = s['since']
     ab = list_leads(s['user'], AB_USER_FIELD)
     AB_MERGE = bool(s.get('merge_ab') or s.get('ab_only')); AB_LIST = ab if AB_MERGE else set(); ONLY = None
-    if s.get('ab_only'):   # Nov 20, 2026 (Sheila): Incomplete Typeform leads only (Jose's outbound card)
+    if s.get('ab_only'):   # Nov 20, 2026 (Sheila): Incomplete Typeform leads only (Jose's, and from Dec 3 Jordan's, outbound card)
         LIST = set(ab); EXCLUDE = None; ONLY = set(ab)
     elif AB_MERGE:   # Nov 11, 2026 (Sheila): Jose's and Jordan's Abandoned Typeform leads count on their card
         LIST = LIST | ab; EXCLUDE = None

@@ -91,11 +91,13 @@ COVER_FOOT = ("From Close, times in ET. Speed to lead: new sign-ups during your 
 
 # Nov 20, 2026 (Sheila): other cards built from the same cover, by setter key. Jose's Incomplete Typeform outbound card
 # is tracked only: no draw box, Leads dialed has no target, and a note says it does not count toward the draw.
-CARDS = dict(jose_it=dict(
+# Dec 2, 2026 (Sheila): Jordan gets the same card (jordan_it), from the Dec 3 run.
+_IT_CARD = dict(
     eyebrow="Incomplete Typeform Outbound", day="Outbound Day", top="Top numbers",
     rest="Tracked. Green: hit. Yellow: almost. Red: missed. Blue: no target.",
     note="<b>Tracked only.</b> This card does not count toward your KPIs. Your inbound card has your KPIs.",   # no draw wording (Sheila, Nov 23, 2026)
-    sets_from=" from Incomplete Typeform", leads_track=True))
+    sets_from=" from Incomplete Typeform", leads_track=True)
+CARDS = dict(jose_it=_IT_CARD, jordan_it=_IT_CARD)
 
 def setter(m):
     """(key, name, start date label) of the setter this card is for; Bali when the metrics don't say (older records)."""

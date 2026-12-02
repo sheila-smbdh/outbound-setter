@@ -3,7 +3,7 @@
 # curl only, one request per command, never a script that calls Supabase). Tables: supabase/inbound_scorecards.sql.
 #
 # Usage, from kit/:
-#   python3 inbound_supabase.py <run_id> <D> <inbound-*.json ...> [--outbound <metrics-jose_it.json>] --out <dir>
+#   python3 inbound_supabase.py <run_id> <D> <inbound-*.json ...> [--outbound <metrics-jose_it.json> <metrics-jordan_it.json> ...] --out <dir>
 # Writes <dir>/days.json, sets.json, calls.json, run.json and (with --outbound) outbound.json, and prints the curl
 # command for each (table, on_conflict columns).
 import json, os, argparse, datetime as dt
@@ -27,7 +27,7 @@ def pct(a, b): return round(100 * a / b) if b else None
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('run_id'); ap.add_argument('date'); ap.add_argument('inbound', nargs='+')
-    ap.add_argument('--outbound'); ap.add_argument('--out', default='.')
+    ap.add_argument('--outbound', nargs='+', default=[]); ap.add_argument('--out', default='.')
     a = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     days, sets, calls, summ = [], [], [], {}
@@ -69,19 +69,21 @@ def main():
     dedupe = lambda xs, ks: list({tuple(x[k] for k in ks): x for x in xs}.values())
     out = dict(days=dedupe(days, ('day', 'setter')), sets=dedupe(sets, ('setter', 'lead_id', 'set_day')),
                calls=dedupe(calls, ('day', 'setter', 'lead_id')))
-    if a.outbound:
-        m = json.load(open(a.outbound)); c = m.get('cover') or {}; st = (m.get('show') or {}).get('steps') or {}
+    # Dec 2, 2026 (Sheila): one outbound_sc_days row per Incomplete Typeform card (jose_it, jordan_it) that dialed
+    for p in a.outbound:
+        m = json.load(open(p)); c = m.get('cover') or {}; st = (m.get('show') or {}).get('steps') or {}
         if m.get('dialed'):
-            out['outbound'] = [dict(day=m['date'], setter='jose_it', dials=m.get('dials'), leads_dialed=m.get('people_dialed'),
+            k = (m.get('setter') or {}).get('key') or 'jose_it'
+            out.setdefault('outbound', []).append(dict(day=m['date'], setter=k, dials=m.get('dials'), leads_dialed=m.get('people_dialed'),
                                     speed_pct=pct(m.get('within_min', 0) or 0, m.get('new_in_hours', 0)),
                                     pickup_pct=pct(m.get('pickups', 0), m.get('people_dialed', 0)),
                                     connect_pct=pct(m.get('real_conversations', 0), m.get('people_dialed', 0)),
                                     vm_pct=None, text_pct=None, dd_pct=pct(c.get('dd_done', 0), c.get('dd_noans', 0)),
-                                    handoff_due=sum((st.get(k) or {}).get('due_on_day', 0) for k in st),
-                                    handoff_done=sum((st.get(k) or {}).get('done_on_day', 0) for k in st),
+                                    handoff_due=sum((st.get(k2) or {}).get('due_on_day', 0) for k2 in st),
+                                    handoff_done=sum((st.get(k2) or {}).get('done_on_day', 0) for k2 in st),
                                     sets_to_closer=m.get('closer_calls'), sets_since_start=(c.get('sets_to_date') or {}).get('count'),
-                                    closes_since_start=len(c.get('closes_list') or []), metrics=m, last_run_id=a.run_id, updated_at=now)]
-            summ['jose_it'] = dict(dials=m.get('dials'), sets=m.get('closer_calls'))
+                                    closes_since_start=len(c.get('closes_list') or []), metrics=m, last_run_id=a.run_id, updated_at=now))
+            summ[k] = dict(dials=m.get('dials'), sets=m.get('closer_calls'))
     out['run'] = [dict(run_id=a.run_id, card_day=a.date, status='ok', summary=summ)]
     os.makedirs(a.out, exist_ok=True)
     for k, rows in out.items():

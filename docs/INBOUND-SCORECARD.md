@@ -14,7 +14,7 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | `kit/inbound_supabase.py` | Supabase rows for a run: one JSON file per table plus the curl upsert for each |
 | `kit/inbound_corrections.json` | One-off fixes Sheila or Jay approved in a card thread |
 | `supabase/inbound_scorecards.sql` | The Supabase tables (run once) |
-| `jose_it` in `SETTERS` (`kit/bali_show.py`) | Jose's Incomplete Typeform outbound card: `python3 run_direct.py <D> jose_it`, then `build.py` (labels in `CARDS`, `kit/build.py`) |
+| `jose_it`, `jordan_it` in `SETTERS` (`kit/bali_show.py`) | Jose's and Jordan's Incomplete Typeform outbound cards: `python3 run_direct.py <D> jose_it jordan_it`, then `build.py` (labels in `CARDS`, `kit/build.py`) |
 
 ## Cards
 
@@ -22,11 +22,11 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 |---|---|---|---|
 | Inbound | Jose Rodriguez, Jordan Kempster | 1 handoff steps 100%, 2 no price, 3 no direct-to-closer booking | Yes, weekly; a compliant day needs all 3 |
 | Inbound | Dave (David Martin, Close user `user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26`) | Same 3 KPIs | No draw. **No card posted from Dec 1, 2026** (see below) |
-| Incomplete Typeform outbound | Jose | Same tiles as the Welcome Series v5 card | Tracked only, no effect on KPIs or the draw |
+| Incomplete Typeform outbound | Jose; Jordan from the Dec 3, 2026 run (Sheila, Dec 2, 2026) | Same tiles as the Welcome Series v5 card | Tracked only, no effect on KPIs or the draw |
 
 Dave (Sheila, Dec 2, 2026): from the Dec 1, 2026 card on, Dave gets no inbound card and no day-off line in #setter-sync. The routine still runs `run_inbound.py` for him and saves his days to Supabase, so his history continues; it does not render or post his card. Jay and Sheila agreed this Dec 1, 2026.
 
-Jose's outbound card goes to Sheila's own DM (`D0BLE68V517`), not the outbound channel (Sheila, Dec 2, 2026, from the Dec 3 run). No Incomplete Typeform dials on the day: no card; the routine sends Sheila one plain line in that DM instead, "No Incomplete Typeform outbound dials were made on Tuesday, Nov 24." (Nov 25 to Dec 2, 2026 this went to C0C9VANP6QN tagging Jose, Jay and Sheila.) When Jose took the day off, his day-off line goes to that DM instead. Nothing goes to C0C9VANP6QN.
+Jose's and Jordan's outbound cards go to Sheila's own DM (`D0BLE68V517`), not the outbound channel (Sheila, Dec 2, 2026, from the Dec 3 run; Jordan's card starts that day). A setter with no Incomplete Typeform dials on the day: no card; the routine sends Sheila one plain line in that DM instead, "No Incomplete Typeform outbound dials were made by Jordan on Tuesday, Nov 24." (Nov 25 to Dec 2, 2026 this went to C0C9VANP6QN tagging Jose, Jay and Sheila.) When Jose or Jordan took the day off, their day-off line goes to that DM instead. Nothing goes to C0C9VANP6QN.
 
 ## Top tiles (inbound cards)
 
@@ -127,7 +127,7 @@ Every run records everything in setter-data (`suoblmuvrmyfmuvlhqce`), tables in 
 | `inbound_sc_days` | setter (Jose, Jordan, Dave) per weekday: intro calls, sets, sets canceled (Dec 2, 2026), booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
 | `inbound_sc_sets` | inbound set: lead, closer, set and call times, each handoff step, price and booking, canceled (Dec 2, 2026) |
 | `inbound_sc_calls` | lead per day on the setter's calendar: scheduled, live, why removed |
-| `outbound_sc_days` | Jose's Incomplete Typeform card per day (key numbers and the full metrics) |
+| `outbound_sc_days` | Incomplete Typeform card per setter per day it dialed, setter `jose_it` or `jordan_it` (from Dec 3, 2026) (key numbers and the full metrics) |
 | `inbound_sc_runs` | run: card day, status, summary |
 | `inbound_sc_weeks` (view) | setter and team per Mon-Fri week: booked, scheduled, live, show rate (live / scheduled), total sets, sets canceled (Dec 2, 2026) |
 | `inbound_sc_feedback` | setter's claim in a card thread, Sheila's or Jay's decision, what changed |
