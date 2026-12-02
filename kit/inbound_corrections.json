@@ -46,5 +46,29 @@
   "reason": "Dave texted Derek the day before (Nov 29, 6:54pm ET) and Derek replied the morning of the call (7:00am ET), so no day-of text was owed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796136248388759?thread_ts=1796135874.087589&cid=C095GLLCU2U",
   "approved_by": "Sheila Xu (Dec 1, 2026)"
+ },
+ {
+  "setter": "jordan",
+  "day": "2026-12-01",
+  "lead_id": "lead_qlaXPmxBdKiGInp515ykUPAVR0HnGfioCnEZwwUMbO2",
+  "lead": "Sri & Raj",
+  "what": "step",
+  "field": "email",
+  "value": true,
+  "reason": "Jordan sent \"Your SMB Deal Hunter Discovery Call with Tyler Johnson\" to Sri and Raj at 11:29am ET, 8 minutes after Calendly booked the call (11:21am); Close only logged Tyler's meeting at 12:08pm, so the email looked early",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796223722579919",
+  "approved_by": "Sheila Xu (Dec 2, 2026)"
+ },
+ {
+  "setter": "jordan",
+  "day": "2026-12-01",
+  "lead_id": "lead_GUztAo9TcgQuMmnrGlOOUdn802xTsYUqZh0AYuEH4h4",
+  "lead": "Mustafa Poonawala",
+  "what": "step",
+  "field": "note",
+  "value": true,
+  "reason": "The closer note is the pinned \"001) Pre-Discovery Call\" record from the Nov 25 intro call, whose notes Jordan filled in Dec 1 at 6:26pm ET when the Nick Vaughan call was booked; its activity date stayed Nov 25",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796223876310389",
+  "approved_by": "Sheila Xu (Dec 2, 2026)"
  }
 ]
