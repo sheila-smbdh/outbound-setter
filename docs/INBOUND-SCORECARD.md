@@ -107,6 +107,8 @@ Only inbound sets count. Reminders still owed on old Welcome Series outbound set
 
 ## Draw tracker (Sheila, Nov 20, 2026)
 
+**Stopped Dec 2, 2026 (Sheila):** the routine no longer reads or writes this sheet. What follows describes how it worked until then; the tabs keep their last values. The day and week numbers are in Supabase (`inbound_sc_days`, `inbound_sc_weeks`).
+
 Two tabs in the Google Sheet "Setter Draw Tracker" (`1hvHFzqlPJzOq2ght4Ld4iZopX_9RgfYnMbWRuGScOzE`), written by the inbound scorecards routine each run (`kit/inbound_draw.py`; standing approval, Sheila, Nov 20):
 
 - **Inbound Days:** one row per setter per weekday: intro calls, inbound sets, handoff steps due and done, the three KPIs (Met, Missed, None due, Not checked), the day verdict (Compliant, Not compliant, Not checked, Day off, No calls) and why. **P "Override (Sheila/Jay)"** (Compliant or Not compliant) and **Q "Override note"** are Sheila's and Jay's; the routine never writes them. **R "Counts as"** is the override if set, else the verdict.
