@@ -1,88 +1,94 @@
-# Weekly management view of the inbound setters (Sheila, Dec 2, 2026): one PNG, built from Supabase only.
+# Weekly and monthly management views of the inbound setters (Sheila, Dec 2, 2026): one PNG, built from Supabase only.
 # Layout approved Dec 2, 2026 (mockup v7): docs/WEEKLY-MANAGEMENT.md. No network calls in this file.
 #
-#   python3 weekly_mgmt.py plan <SEND>                 prints the Supabase GET (inline curl) for the rows it needs
-#   python3 weekly_mgmt.py build <days.json> <SEND> <out_dir>
-#       writes weekly-mgmt-<week Monday>.html/.png and prints JSON: ready, week, title_line, png, month_end
+#   python3 weekly_mgmt.py plan <SEND> [--month]       prints the Supabase GET (inline curl) for the rows it needs
+#   python3 weekly_mgmt.py build <days.json> <SEND> <out_dir> [--month]
+#       writes the card's .html/.png and prints JSON: ready, title_line, png, ...
 #
-# SEND is the Monday the card goes out. The card covers the week before (Mon to Fri).
-# A week belongs to the month its Thursday falls in. Month totals are the weeks of that month.
-import sys, json, datetime as dt, collections, pathlib, re, asyncio, html
+# Weekly (default): SEND is the Monday the card goes out; it covers the week before (Mon to Fri), vs. the week before
+#   that. A week belongs to the month its Thursday falls in (for "Week N of <Month>").
+# Monthly (--month): SEND is the day it goes out (the first weekday of a month); it covers the whole calendar month
+#   before SEND's month, vs. the calendar month before that.
+import sys, json, datetime as dt, collections, pathlib, re, asyncio, calendar
 
 HERE = pathlib.Path(__file__).parent
 BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
 SETTERS = [('jose', 'Jose'), ('jordan', 'Jordan'), ('dave', 'Dave')]
-E = html.escape
+COLS = 'day,setter,booked_calls,scheduled_calls,live_calls,inbound_sets,sets_canceled,verdict'
 
 
 def mon(d): return d - dt.timedelta(days=d.weekday())
 def wk_month(m): t = m + dt.timedelta(days=3); return (t.year, t.month)
 
 
-def month_weeks(ym):
-    """Mondays of the weeks that belong to month ym (by their Thursday)."""
-    d = mon(dt.date(ym[0], ym[1], 1)) - dt.timedelta(days=7); out = []
-    for _ in range(8):
-        if wk_month(d) == ym: out.append(d)
-        d += dt.timedelta(days=7)
-    return out
+def month_span(y, m): return dt.date(y, m, 1), dt.date(y, m, calendar.monthrange(y, m)[1])
 
 
-def frame(send):
-    last = mon(send) - dt.timedelta(days=7)
-    ym = wk_month(last)
-    m1 = dt.date(ym[0], ym[1], 1); pmd = m1 - dt.timedelta(days=1); pym = (pmd.year, pmd.month)
-    weeks = month_weeks(ym); pweeks = month_weeks(pym)
-    month_end = wk_month(last + dt.timedelta(days=7)) != ym
-    return dict(last=last, prev=last - dt.timedelta(days=7), ym=ym, pym=pym, weeks=weeks, pweeks=pweeks,
-                n=weeks.index(last) + 1, month_end=month_end, first=min(pweeks[0], last - dt.timedelta(days=7)))
+def last_weekday(d):
+    while d.weekday() > 4: d -= dt.timedelta(days=1)
+    return d
 
 
-def plan(send):
-    f = frame(send)
-    fri = f['last'] + dt.timedelta(days=4)
-    url = (f"{BASE}/inbound_sc_days?select=day,setter,booked_calls,scheduled_calls,live_calls,inbound_sets,sets_canceled,verdict"
-           f"&day=gte.{f['first'].isoformat()}&day=lte.{fri.isoformat()}&order=day,setter")
+def frame(send, monthly):
+    if monthly:
+        a, b = month_span(*((send.replace(day=1) - dt.timedelta(days=1)).timetuple()[:2]))
+        pa, pb = month_span(*((a - dt.timedelta(days=1)).timetuple()[:2]))
+        return dict(cur=(a, b), prev=(pa, pb), first=pa, need=last_weekday(b))
+    last = mon(send) - dt.timedelta(days=7); prev = last - dt.timedelta(days=7)
+    ym = wk_month(last); n = 1; w = last - dt.timedelta(days=7)
+    while wk_month(w) == ym: n += 1; w -= dt.timedelta(days=7)
+    return dict(cur=(last, last + dt.timedelta(days=4)), prev=(prev, prev + dt.timedelta(days=4)), first=prev,
+                need=last + dt.timedelta(days=4), n=n, ym=ym)
+
+
+def plan(send, monthly):
+    f = frame(send, monthly)
+    url = (f"{BASE}/inbound_sc_days?select={COLS}&day=gte.{f['first'].isoformat()}"
+           f"&day=lte.{f['cur'][1].isoformat()}&order=day,setter")
     print(f'curl -s "{url}" -o days.json')
 
 
-def rng(w, yr=True, end=None):
-    e = end or w + dt.timedelta(days=4)
-    s = f"{w.strftime('%b')} {w.day}–{e.day if e.month == w.month else e.strftime('%b ') + str(e.day)}"
-    return s + (f", {e.year}" if yr else '')
+def rng(a, b, yr=True):
+    s = f"{a.strftime('%b')} {a.day}–{b.day if b.month == a.month else b.strftime('%b ') + str(b.day)}"
+    return s + (f", {b.year}" if yr else '')
 
 
-def build(days_p, send, out_dir):
-    rows = json.load(open(days_p)); f = frame(send)
-    last, prev = f['last'], f['prev']; fri = last + dt.timedelta(days=4)
+TILES = [('booked', 'Booked calls', None),
+         ('scheduled', 'Scheduled calls', 'booked calls − day‑before cancellations/ reschedules'),
+         ('live', 'Live calls', None), ('rate', 'Show rate', 'live ÷ scheduled'),
+         ('sets', 'Sets', 'to a closer'), ('canceled', 'Sets canceled', 'call never happened with closer')]
 
-    def agg(spans):
-        a = collections.defaultdict(lambda: dict(booked=0, scheduled=0, live=0, sets=0, canceled=0))
+
+def build(days_p, send, out_dir, monthly):
+    rows = json.load(open(days_p)); f = frame(send, monthly)
+    (a, b), (pa, pb) = f['cur'], f['prev']
+
+    def agg(lo, hi):
+        out = collections.defaultdict(lambda: dict(booked=0, scheduled=0, live=0, sets=0, canceled=0))
         for r in rows:
-            d = dt.date.fromisoformat(r['day'])
-            if not any(w <= d <= w + dt.timedelta(days=4) for w in spans): continue
+            if not lo <= dt.date.fromisoformat(r['day']) <= hi: continue
             for k in (r['setter'], 'team'):
-                x = a[k]; x['booked'] += r['booked_calls'] or 0; x['scheduled'] += r['scheduled_calls'] or 0
+                x = out[k]; x['booked'] += r['booked_calls'] or 0; x['scheduled'] += r['scheduled_calls'] or 0
                 x['live'] += r['live_calls'] or 0; x['sets'] += r['inbound_sets'] or 0; x['canceled'] += r['sets_canceled'] or 0
-        for x in a.values(): x['rate'] = x['live'] / x['scheduled'] if x['scheduled'] else None
-        return a
+        for x in out.values(): x['rate'] = x['live'] / x['scheduled'] if x['scheduled'] else None
+        return out
 
-    # ready: Friday's rows are in for all three setters (the 9am Monday scorecard run saves them)
+    L, P = agg(a, b), agg(pa, pb)
+    has_prev = any(pa <= dt.date.fromisoformat(r['day']) <= pb for r in rows)
+    # ready: the last weekday's rows are in for all three setters (the 9am daily scorecards run saves them)
     have = {(r['day'], r['setter']) for r in rows}
-    missing = [k for k, _ in SETTERS if (fri.isoformat(), k) not in have]
-    L, P = agg([last]), agg([prev])
-    MON, PMON = agg(f['weeks']), agg(f['pweeks'])
-    has_prev_month = any(dt.date.fromisoformat(r['day']) >= f['pweeks'][0] and dt.date.fromisoformat(r['day']) < f['weeks'][0] for r in rows)
-    mname = dt.date(*f['ym'], 1).strftime('%B'); pname = dt.date(*f['pym'], 1).strftime('%B')
+    missing = [k for k, _ in SETTERS if (f['need'].isoformat(), k) not in have]
+    vs = pa.strftime('%B') if monthly else 'the week before'
 
-    def chg(m, a, b, vs):
-        if b is None or a is None: return f'<div class="d na">no {vs} data</div>'
+    def chg(m, x, y):
+        if x is None: return ''
+        if y is None: return f'<div class="d na">no {vs} data</div>' if monthly else '<div class="d na">no data the week before</div>'
         if m == 'rate':
-            if a['rate'] is None or b['rate'] is None: return '<div class="d na">–</div>'
-            d = round(100 * a['rate']) - round(100 * b['rate']); txt = f"{'+' if d > 0 else '−'}{abs(d)} pts"
+            if x['rate'] is None or y['rate'] is None: return '<div class="d na">–</div>'
+            d = round(100 * x['rate']) - round(100 * y['rate']); txt = f"{'+' if d > 0 else '−'}{abs(d)} pts"
         else:
-            d = a[m] - b[m]; txt = f"{'+' if d > 0 else '−'}{abs(d)}"
-            if b[m]: txt += f" ({'+' if d >= 0 else '−'}{abs(round(100 * d / b[m]))}%)"
+            d = x[m] - y[m]; txt = f"{'+' if d > 0 else '−'}{abs(d)}"
+            if y[m]: txt += f" ({'+' if d >= 0 else '−'}{abs(round(100 * d / y[m]))}%)"
         if d == 0: return '<div class="d na">no change</div>'
         return f'<div class="d {"up" if d > 0 else "dn"}">{txt}</div>'
 
@@ -90,32 +96,42 @@ def build(days_p, send, out_dir):
         if x is None: return '–'
         v = x[m]; return '–' if v is None else (f'{round(100 * v)}%' if m == 'rate' else f'{v:,}')
 
-    TILES = [('booked', 'Booked calls', None),
-             ('scheduled', 'Scheduled calls', 'booked calls − day‑before cancellations/ reschedules'),
-             ('live', 'Live calls', None), ('rate', 'Show rate', 'live ÷ scheduled'),
-             ('sets', 'Sets', 'to a closer'), ('canceled', 'Sets canceled', 'call never happened with closer')]
-
-    def cells(a, b, vs, cmp=None, big=False):
+    def cells(x, y, cmp=None, big=False):
         out = ''
         for m, lab, sub in TILES:
             kind = 'set' if m in ('sets', 'canceled') else 'call'
-            d = chg(m, a, b, vs) if m != 'canceled' and (cmp is None or m in cmp) else ''
-            out += f'<div class="tl {kind}{" big" if big else ""}"><div class="n">{val(m, a)}</div>{d}</div>'
+            d = chg(m, x, y) if m != 'canceled' and (cmp is None or m in cmp) else ''
+            out += f'<div class="tl {kind}{" big" if big else ""}"><div class="n">{val(m, x)}</div>{d}</div>'
         return out
 
+    span = rng(a, b)
+    vs_txt = f"vs. {vs}" if monthly else "vs. the week before"
+    Pt = P.get('team') if has_prev else None
     g = '<div class="bs"><div></div>' + ''.join(
         f'<div class="hd"><div class="k">{lab}</div>' + (f'<div class="s">{sub}</div>' if sub else '') + '</div>' for m, lab, sub in TILES)
-    g += f'<div class="sec"><b>Team</b> ({rng(last)} vs. the week before) <i>Dave, Jordan, Jose</i></div>'
-    g += '<div class="nm">Team</div>' + cells(L.get('team'), P.get('team'), 'the week before', big=True)
-    g += f'<div class="sec"><b>By setter</b> ({rng(last)} vs. the week before)</div>'
+    g += f'<div class="sec"><b>Team</b> ({span} {vs_txt}) <i>Dave, Jordan, Jose</i></div>'
+    g += '<div class="nm">Team</div>' + cells(L.get('team'), Pt, big=True)
+    g += f'<div class="sec"><b>By setter</b> ({span} {vs_txt})</div>'
     for k, nm in SETTERS:
-        g += f'<div class="nm">{nm}</div>' + cells(L.get(k), P.get(k), 'the week before', cmp=('rate', 'sets'))
-    if f['month_end']:
-        span = rng(f['weeks'][0], end=f['weeks'][-1] + dt.timedelta(days=4))
-        g += f'<div class="sec"><b>Month of {mname}</b> ({span} vs. month of {pname}) <i>Team: Dave, Jordan, Jose</i></div>'
-        g += (f'<div class="nm">{dt.date(*f["ym"], 1).strftime("%b")}</div>'
-              + cells(MON.get('team'), PMON.get('team') if has_prev_month else None, pname, big=True))
+        g += f'<div class="nm">{nm}</div>' + cells(L.get(k), P.get(k) if has_prev else None, cmp=('rate', 'sets'))
     g += '</div>'
+
+    if monthly:
+        eyebrow = 'Inbound setters · monthly management view'
+        h1 = f"Month of {a.strftime('%B')} <span>({span})</span>"
+        title = f"Monthly setter review: {a.strftime('%B')} {a.year}"
+        stem = f"monthly-mgmt-{a.strftime('%Y-%m')}"
+        foot = ("Show rate = live ÷ scheduled. Sets include sets whose closer call was later canceled (sets canceled: the "
+                "closer call never happened). The whole calendar month, weekdays.")
+    else:
+        mname = dt.date(*f['ym'], 1).strftime('%B')
+        eyebrow = 'Inbound setters · weekly management view'
+        h1 = f"Week {f['n']} of {mname} <span>({span})</span>"
+        title = (f"Weekly setter review: {a.strftime('%b')} {a.day} - "
+                 + (f"{b.day}" if b.month == a.month else f"{b.strftime('%b')} {b.day}") + f", {b.year}")
+        stem = f"weekly-mgmt-{a.isoformat()}"
+        foot = ("Show rate = live ÷ scheduled. Sets include sets whose closer call was later canceled (sets canceled: the "
+                "closer call never happened). A week belongs to the month its Thursday falls in.")
 
     css = "".join(re.findall(r"<style>.*?</style>", (HERE / "template.html").read_text(), re.S)).replace(
         "__FONT__", (HERE / "manrope.b64").read_text().strip())
@@ -139,22 +155,18 @@ h1{font-size:26px} h1 span{color:var(--ink2);font-weight:700}
 .bs .tl .n{font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .bs .tl.big{min-height:72px} .bs .tl.big .n{font-size:30px}
 </style>"""
-    page = f"""<!doctype html><html data-theme="light"><head><meta charset="utf-8"><title>Weekly setter review</title>{css}</head><body>
-<div class="card" id="c"><div><div class="eyebrow">Inbound setters · weekly management view</div>
-<h1>Week {f['n']} of {mname} <span>({rng(last)})</span></h1><div class="meta">Sent Monday, {send.strftime('%b')} {send.day}, {send.year}</div></div>
+    page = f"""<!doctype html><html data-theme="light"><head><meta charset="utf-8"><title>Setter review</title>{css}</head><body>
+<div class="card" id="c"><div><div class="eyebrow">{eyebrow}</div>
+<h1>{h1}</h1><div class="meta">Sent {send.strftime('%A')}, {send.strftime('%b')} {send.day}, {send.year}</div></div>
 {g}
-<p class="ft">Show rate = live ÷ scheduled. Sets include sets whose closer call was later canceled (sets canceled: the closer call never happened). A week belongs to the month its Thursday falls in.</p>
+<p class="ft">{foot}</p>
 </div></body></html>"""
     od = pathlib.Path(out_dir); od.mkdir(parents=True, exist_ok=True)
-    stem = f"weekly-mgmt-{last.isoformat()}"
     hp = od / f"{stem}.html"; hp.write_text(page); png = od / f"{stem}.png"
     asyncio.run(_shot(str(hp.resolve()), str(png)))
-    e = fri
-    title = (f"Weekly setter review: {last.strftime('%b')} {last.day} - "
-             + (f"{e.day}" if e.month == last.month else f"{e.strftime('%b')} {e.day}") + f", {e.year}")
-    print(json.dumps(dict(ready=not missing, missing_friday=missing, week=last.isoformat(), title_line=title,
-                          png=str(png), month_end=f['month_end'],
-                          team=dict(L.get('team') or {}), has_prev_month=has_prev_month), indent=1, default=str))
+    print(json.dumps(dict(ready=not missing, missing_last_weekday=missing, last_weekday=f['need'].isoformat(),
+                          covers=[a.isoformat(), b.isoformat()], title_line=title, png=str(png),
+                          team=dict(L.get('team') or {}), has_prev=has_prev), indent=1, default=str))
 
 
 async def _shot(src, png):
@@ -169,5 +181,6 @@ async def _shot(src, png):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == 'plan': plan(dt.date.fromisoformat(sys.argv[2]))
-    else: build(sys.argv[2], dt.date.fromisoformat(sys.argv[3]), sys.argv[4])
+    args = [x for x in sys.argv[1:] if x != '--month']; monthly = '--month' in sys.argv
+    if args[0] == 'plan': plan(dt.date.fromisoformat(args[1]), monthly)
+    else: build(args[1], dt.date.fromisoformat(args[2]), args[3], monthly)

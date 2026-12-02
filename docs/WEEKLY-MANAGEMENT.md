@@ -1,25 +1,31 @@
-# Weekly setter review (Sheila, Dec 2, 2026)
+# Weekly and monthly setter reviews (Sheila, Dec 2, 2026)
 
-A weekly management view of the inbound setters (Jose, Jordan, Dave), posted every Monday to #setter-leadership (`C0CD6QC3F08`): one top-level line, "Weekly setter review: Nov 30 - Dec 4, 2026", and the card image as a thread reply under it. Routine: `prompts/weekly-setter-review-routine.md`. Code: `kit/weekly_mgmt.py`. Approved layout: mockup v7, Dec 2, 2026.
+Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) as one top-level line with the card image as a thread reply under it:
+
+| Card | When | Line | Covers | Compared with | Routine |
+|---|---|---|---|---|---|
+| Weekly | Mondays, 10:17am ET | "Weekly setter review: Nov 30 - Dec 4, 2026" | last week, Mon to Fri | the week before | `prompts/weekly-setter-review-routine.md` |
+| Monthly | first weekday of the month, 10:17am ET | "Monthly setter review: November 2026" | last calendar month (Nov 1 - 30) | the calendar month before | `prompts/monthly-setter-review-routine.md` |
+
+Code: `kit/weekly_mgmt.py` (`--month` for the monthly card). Approved layout: mockup v7, Dec 2, 2026. The weekly card has no month section, even on the last week of a month (Sheila, Dec 2, 2026): the month is its own card.
 
 ## Data
 
-Supabase setter-data only, `public.inbound_sc_days` (one row per setter per weekday, written by the daily inbound scorecards run). No Close, Calendly or sheet reads. The weekly totals match the `inbound_sc_weeks` view.
+Supabase setter-data only, `public.inbound_sc_days` (one row per setter per weekday, written by the daily inbound scorecards run). No Close, Calendly or sheet reads. Weekly totals match the `inbound_sc_weeks` view.
 
-## What the card shows
+## What the cards show
 
-- **Title:** "Week N of <Month> (<Mon–Fri dates>)". The card covers the week before the Monday it is sent.
+- **Title:** weekly "Week N of <Month> (<Mon–Fri dates>)"; monthly "Month of <Month> (<1st–last>)".
 - **Metric names once at the top:** Booked calls; Scheduled calls (booked calls − day-before cancellations/reschedules); Live calls; Show rate (live ÷ scheduled); Sets (to a closer); Sets canceled (call never happened with closer). The four call tiles are blue, the two set tiles purple.
-- **Team** (Dave, Jordan, Jose) for the week, with the change vs. the week before under each number: "+17 (+32%)", show rate in points ("+8 pts"). No change shown for Sets canceled.
-- **By setter**: one row each for Jose, Jordan and Dave, same columns. Change vs. the week before only on Show rate and Sets.
-- **Month-end Monday only** (the last week of a month): one more team row, "Month of <Month> (<dates> vs. month of <previous month>)", with the month's totals and the change vs. the previous month. No change for Sets canceled. When the previous month has no data, the tiles say "no <Month> data".
+- **Team** (Dave, Jordan, Jose), with the change under each number: "+17 (+32%)", show rate in points ("+8 pts"). No change shown for Sets canceled.
+- **By setter**: one row each for Jose, Jordan and Dave, same columns. Change only on Show rate and Sets.
+- When the comparison period has no data, the tiles say so ("no October data"). Tracking started Nov 2, 2026, so the first real month comparison is December vs. November (sent Fri Jan 1, 2027).
 
 ## Weeks and months
 
-- Weeks run Monday to Friday.
-- A week belongs to the month its Thursday falls in. So Nov 30 - Dec 4, 2026 is week 1 of December, and December 2026 has 5 weeks (the last is Dec 28 - Jan 1).
-- A month's totals are the sum of its weeks, so the month-end card is complete on the Monday it goes out. November 2026 = Nov 2 - 27.
-- The first real month comparison is December vs. November 2026 (sent Mon Jan 4, 2027). Tracking started Nov 2, 2026, so October has no data.
+- Weeks run Monday to Friday. A week belongs to the month its Thursday falls in, for "Week N of <Month>": Nov 30 - Dec 4, 2026 is week 1 of December.
+- The monthly card is the whole calendar month (weekdays), whatever weeks those days are in.
+- The monthly card goes out on the 1st when it is a weekday, otherwise on the Monday after: the month's last weekday is only saved by the next weekday's 9am run.
 
 ## Counting
 
@@ -27,8 +33,8 @@ Same counting as the daily inbound cards (`docs/INBOUND-SCORECARD.md`):
 
 - Booked, scheduled and live calls: "Booked, scheduled and live calls" there, one call per person even when Close has duplicate leads (Dec 2, 2026).
 - Sets include sets whose closer call was later canceled (Dec 2, 2026). Sets canceled: the closer call was canceled and nothing was rebooked with a closer.
-- A week's numbers are as of the last daily run that covered it (the Monday after). A closer call canceled later doesn't change that week.
+- A day's numbers are as of the last daily run that covered it (the one that week). A closer call canceled later doesn't change them.
 
 ## Timing
 
-The 9am inbound scorecards run saves Friday's numbers on Monday morning. The weekly run starts at 10:17am ET; if Friday's rows aren't in yet it waits, and by 11:30am ET it DMs Sheila instead of posting.
+Both runs start at 10:17am ET, after the 9am inbound scorecards run. If the last weekday's rows aren't in yet, they wait; by 11:30am ET they DM Sheila instead of posting.
