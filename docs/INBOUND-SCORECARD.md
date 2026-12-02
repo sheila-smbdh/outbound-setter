@@ -128,7 +128,7 @@ Every run records everything in setter-data (`suoblmuvrmyfmuvlhqce`), tables in 
 | `inbound_sc_sets` | inbound set: lead, closer, set and call times, each handoff step, price and booking, canceled (Dec 2, 2026) |
 | `inbound_sc_calls` | lead per day on the setter's calendar: scheduled, live, why removed |
 | `outbound_sc_days` | Incomplete Typeform card per setter per day it dialed, setter `jose_it` or `jordan_it` (from Dec 3, 2026) (key numbers and the full metrics) |
-| `outbound_sc_leads` | One row per Incomplete Typeform lead (Sheila, Dec 2, 2026): when it came in, assigned setter, first dial, outbound set to a closer. Written by `run_direct.py <D> none --leads <yesterday>` and re-saved each day for leads from the last 62 days (from Dec 6, 2026; no backfill). Read by the funnel card in the weekly and monthly setter reviews (`docs/WEEKLY-MANAGEMENT.md`) |
+| `outbound_sc_leads` | One row per Incomplete Typeform lead (Sheila, Dec 2, 2026): when it came in, assigned setter, first dial, outbound set to a closer. Written by `run_direct.py <D> none --leads <yesterday>` and re-saved each day for leads from the last 62 days (from Nov 29, 2026, nothing earlier). Read by the funnel card in the weekly and monthly setter reviews (`docs/WEEKLY-MANAGEMENT.md`) |
 | `inbound_sc_runs` | run: card day, status, summary |
 | `inbound_sc_weeks` (view) | setter and team per Mon-Fri week: booked, scheduled, live, show rate (live / scheduled), total sets, sets canceled (Dec 2, 2026) |
 | `inbound_sc_feedback` | setter's claim in a card thread, Sheila's or Jay's decision, what changed |

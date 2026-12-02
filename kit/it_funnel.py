@@ -12,7 +12,7 @@
 #   before that.
 # Steps: leads came in (came_in_day in the period, split by assigned setter); dialed (first dial by the end of the period,
 #   any hour); set to a closer (outbound set by the end of the period). Each lead counted once, under its assigned setter.
-# No backfill (Sheila, Dec 2, 2026): leads are saved from START. A period that starts before START gets no card
+# Leads are saved from START (Sun Nov 29, 2026; Sheila, Dec 2, 2026), no earlier. A period that starts before START gets no card
 #   (skip true); the comparison shows only when the period before starts on or after START.
 import sys, json, datetime as dt, pathlib, re, asyncio, calendar, html
 from zoneinfo import ZoneInfo
@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 HERE = pathlib.Path(__file__).parent
 ET = ZoneInfo('America/New_York')
 BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
-START = dt.date(2026, 12, 6)
+START = dt.date(2026, 11, 29)   # Sheila, Dec 2, 2026: from the week of Nov 29, so the first weekly card is Dec 7
 COLS = 'lead_id,came_in_day,setter,first_dial_at,set_at,updated_at'
 JOSE, JORDAN, NONE = '#2256b8', '#e0861a', '#9a9ca1'
 SETTERS = [('jose', 'Jose', JOSE), ('jordan', 'Jordan', JORDAN)]
