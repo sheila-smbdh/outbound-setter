@@ -22,5 +22,29 @@
   "reason": "Dave's own self-set closing call (Connect W/ David link, 45 minutes), where quoting the fee is allowed; Messi confirmed both as self-sets and withdrew the alert",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1795617268766329?thread_ts=1795616713.014979&cid=C095GLLCU2U",
   "approved_by": "Sheila Xu and Jay DeCristofaro (Nov 25, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-11-30",
+  "lead_id": "lead_59axqyT89WC77IohXZg6HIuRxJREOjucO8sTCtJOVEf",
+  "lead": "Colin McCaffrey",
+  "what": "step",
+  "field": "note",
+  "value": true,
+  "reason": "The closer note is the \"001) Pre-Discovery Call\" record from the Nov 25 intro call, updated Nov 30 at 3:49pm ET with the Discovery booking and full notes; its activity date stayed Nov 25",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796136876905169?thread_ts=1796135866.997139&cid=C095GLLCU2U",
+  "approved_by": "Sheila Xu (Dec 1, 2026)"
+ },
+ {
+  "setter": "dave",
+  "day": "2026-11-30",
+  "lead_id": "lead_WGHl7DhAOKwnkrGgn8EAvLrJDP64faRz2r0IN0QYy6j",
+  "lead": "Derek Spangler",
+  "what": "step",
+  "field": "morning_of",
+  "value": true,
+  "reason": "Dave texted Derek the day before (Nov 29, 6:54pm ET) and Derek replied the morning of the call (7:00am ET), so no day-of text was owed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796136248388759?thread_ts=1796135874.087589&cid=C095GLLCU2U",
+  "approved_by": "Sheila Xu (Dec 1, 2026)"
  }
 ]
