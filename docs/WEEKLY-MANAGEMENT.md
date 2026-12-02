@@ -1,6 +1,6 @@
 # Weekly and monthly setter reviews (Sheila, Dec 2, 2026)
 
-Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) as one top-level line with the card image as a thread reply under it:
+Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) as one top-level line with two image replies in its thread: the setter card, then the Incomplete Typeform outbound funnel card (Sheila, Dec 2, 2026; see "Incomplete Typeform funnel card" below):
 
 | Card | When | Line | Covers | Compared with | Routine |
 |---|---|---|---|---|---|
@@ -38,3 +38,15 @@ Same counting as the daily inbound cards (`docs/INBOUND-SCORECARD.md`):
 ## Timing
 
 Both runs start at 8:00am ET, after the 7am inbound scorecards run. If the last weekday's rows aren't in yet, they wait; by 11:30am ET they DM Sheila instead of posting.
+
+## Incomplete Typeform funnel card (Sheila, Dec 2, 2026)
+
+The second image in each thread. Layout approved Dec 2, 2026 (mockup v6, `mockups/it-funnel/`; a test render from real data for Nov 22 - 28: `mockups/it-funnel/it-funnel-real-data-test-2026-11-22.png`). Code: `kit/it_funnel.py` (`--month` for the monthly card). Data: Supabase `public.outbound_sc_leads` only (`supabase/outbound_sc_leads.sql`), one row per Incomplete Typeform lead, written by the daily 7am scorecards run (`kit/run_direct.py <D> none --leads <yesterday>`, saved by `kit/inbound_supabase.py --leads`). Never pulled from Close by the review runs.
+
+- **Period:** weekly, Sunday to Saturday (the week before the Monday it goes out); a week belongs to the month its Thursday falls in ("Week 1 of December" = Nov 29 - Dec 5). Monthly, the whole calendar month. Both differ from the setter card's Monday to Friday on purpose: leads come in on weekends.
+- **Three steps, team (Jose and Jordan):** Leads came in (every lead that entered the Incomplete Typeform list in the period, any time of day); Dialed (those leads, first outbound call by the end of the period, any hour); Set to a closer (those leads, outbound set to a closer by the end of the period, same rule as the daily Incomplete Typeform card). Each lead counts once.
+- **Split by setter:** each step's bar and numbers are split Jose (blue) and Jordan (orange) by the lead's assigned setter (Close field "Incomplete Typeform User"). Only the assigned setter's own dials and sets count. A lead with no assigned setter shows as a grey "Unassigned" segment, only when there is one.
+- **Rates between the steps,** shown with a "×": "43% of leads dialed (74 of 172)" and "5.4% set rate (4 of 74)". Set rate = sets ÷ leads dialed, one decimal.
+- **Comparison:** team only, vs. the week (or month) before: the change in each total ("+12 (+19%)") and in each rate, in points. No comparison for the individual setters.
+- **No backfill (Sheila, Dec 2, 2026):** leads are saved from Sun Dec 6, 2026. A period that starts earlier gets no funnel card (`skip`), so the first weekly one is Mon Dec 14, 2026 (Dec 6 - 12, no comparison) and the first monthly one is Mon Feb 1, 2027 (January, no comparison). The comparison starts with the period after that.
+- **Timing:** built after the setter card. Ready when today's 7am run has saved the leads (`updated_at` today). If they aren't there by 11:30am ET, the setter card is posted alone and Sheila gets one DM.

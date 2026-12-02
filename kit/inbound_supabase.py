@@ -11,7 +11,7 @@ from inbound_draw import day_row   # same 'why' text as the tracker
 
 BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
 TABLES = dict(days=('inbound_sc_days', 'day,setter'), sets=('inbound_sc_sets', 'setter,lead_id,set_day'),
-              calls=('inbound_sc_calls', 'day,setter,lead_id'), outbound=('outbound_sc_days', 'day,setter'),
+              calls=('inbound_sc_calls', 'day,setter,lead_id'), outbound=('outbound_sc_days', 'day,setter'), leads=('outbound_sc_leads', 'lead_id'),
               run=('inbound_sc_runs', 'run_id'))
 DRAW = ('jose', 'jordan')
 
@@ -27,7 +27,7 @@ def pct(a, b): return round(100 * a / b) if b else None
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('run_id'); ap.add_argument('date'); ap.add_argument('inbound', nargs='+')
-    ap.add_argument('--outbound', nargs='+', default=[]); ap.add_argument('--out', default='.')
+    ap.add_argument('--outbound', nargs='+', default=[]); ap.add_argument('--leads'); ap.add_argument('--out', default='.')
     a = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     days, sets, calls, summ = [], [], [], {}
@@ -84,6 +84,9 @@ def main():
                                     sets_to_closer=m.get('closer_calls'), sets_since_start=(c.get('sets_to_date') or {}).get('count'),
                                     closes_since_start=len(c.get('closes_list') or []), metrics=m, last_run_id=a.run_id, updated_at=now))
             summ[k] = dict(dials=m.get('dials'), sets=m.get('closer_calls'))
+    # Dec 2, 2026 (Sheila): one outbound_sc_leads row per Incomplete Typeform lead (run_direct.py --leads writes it-leads.json)
+    if a.leads:
+        out['leads'] = [dict(r, last_run_id=a.run_id, updated_at=now) for r in json.load(open(a.leads))]
     out['run'] = [dict(run_id=a.run_id, card_day=a.date, status='ok', summary=summ)]
     os.makedirs(a.out, exist_ok=True)
     for k, rows in out.items():
