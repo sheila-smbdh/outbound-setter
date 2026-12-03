@@ -124,7 +124,7 @@ Every run records everything in setter-data (`suoblmuvrmyfmuvlhqce`), tables in 
 
 | Table | One row per |
 |---|---|
-| `inbound_sc_days` | setter (Jose, Jordan, Dave) per weekday: intro calls, sets, sets canceled (Dec 2, 2026), booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
+| `inbound_sc_days` | setter (Jose, Jordan, Dave) per weekday, plus Saturday and Sunday from the Monday run (verdict "Weekend", never judged; Sheila, Dec 3, 2026): intro calls, sets, sets canceled (Dec 2, 2026), booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
 | `inbound_sc_sets` | inbound set: lead, closer, set and call times, each handoff step, price and booking, canceled (Dec 2, 2026) |
 | `inbound_sc_calls` | lead per day on the setter's calendar: scheduled, live, why removed |
 | `outbound_sc_days` | Incomplete Typeform card per setter per day it dialed, setter `jose_it` or `jordan_it` (from Dec 3, 2026) (key numbers and the full metrics) |

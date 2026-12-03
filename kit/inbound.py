@@ -368,7 +368,10 @@ def run_inbound(D, key, flags_dir=None, now=None):
     week_ms = setter_meetings(D, U)
     for i in range((D - mon).days + 1):
         d = mon + dt.timedelta(days=i)
-        if d.weekday() > 4: continue
+        # Dec 3, 2026 (Sheila): a Saturday or Sunday is kept only when it is D itself (the Monday run saves both for the
+        # Sunday-to-Saturday setter review). Its calls and sets are counted; it is never judged ("weekend").
+        weekend = d.weekday() > 4
+        if weekend and d != D: continue
         due = [x for s in ledger for x in s['steps'] if x['due'] == d]
         fl = _flags(flags_dir, d)
         ph = _price_kept(_mine(fl['price']['hits'], key), d); bh = book_by_day.get(d, [])
@@ -379,6 +382,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
         idle = not calls and not n_sets and not due
         pto = key in fl['off']
         if d < IN_FROM: v = 'off'
+        elif weekend: v = 'weekend'
         elif pto and not n_sets and not ph and not bh: v = 'pto'   # worked anyway (a set, or Messi flagged a call): judged as usual
         elif ph or bh or not hand_ok: v = 'no'
         elif idle: v = 'none'
