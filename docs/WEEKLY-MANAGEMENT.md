@@ -53,8 +53,8 @@ The second image in each thread. Layout approved Dec 2, 2026 (mockup v6, `mockup
 
 ## Call confirmation card (Sheila, Dec 3, 2026)
 
-The third image in the weekly thread only (the monthly thread doesn't get it), caption "Call Confirmation Specialist: call confirmation and call recovery". It shows Gino's last week, Monday to Sunday (calls by the day they were scheduled): call confirmation (calls scheduled, how many reached his queue, worked vs. not worked, and where each worked lead ended up) and call recovery (lost calls, worked, rebooked, showed, the bonus). Approved layout: `weekly/mockup/weekly-mgmt-nov23.png` in sheila-smbdh/call-confirmation-setter.
+The third image in the weekly thread only (the monthly thread doesn't get it), caption "Call Confirmation Specialist: call confirmation and call recovery". It shows Gino's last week, Sunday to Saturday, the same dates as the funnel card (Sheila, Dec 3, 2026; calls by the day they were scheduled): call confirmation (calls scheduled, how many reached his queue, worked vs. not worked, and where each worked lead ended up) and call recovery (lost calls, worked, rebooked, showed, the bonus). Approved layout: `weekly/mockup/weekly-mgmt-nov23.png` in sheila-smbdh/call-confirmation-setter.
 
 - **Code and counting** live in sheila-smbdh/call-confirmation-setter: `weekly/plan.py` (the reads), `weekly/build.py` (lays out and renders `weekly/card.html`). The numbers are counted by that repo's nightly tracker run (`tracker/pipeline/supa.py`), not here.
-- **Data:** Supabase setter-data, `call_confirm_raw_records` (source `confirm_week` and `recovery_week`, record_id = the week's Monday) and `call_confirm_runs` (the latest ok run). Read only.
-- **Timing:** ready when the 5:41am ET call confirmation tracker run has data through last Sunday. If it isn't by 11:30am ET, the other cards are posted without it and Sheila gets one DM.
+- **Data:** Supabase setter-data, `call_confirm_raw_records` (source `confirm_week_sun` and `recovery_week_sun`, record_id = the week's Sunday) and `call_confirm_runs` (the latest ok run). Read only.
+- **Timing:** ready when the 5:41am ET call confirmation tracker run has data through last Saturday. If it isn't by 11:30am ET, the other cards are posted without it and Sheila gets one DM.
