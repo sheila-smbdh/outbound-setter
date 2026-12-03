@@ -1,6 +1,6 @@
 # Weekly and monthly setter reviews (Sheila, Dec 2, 2026)
 
-Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) as one top-level line with two image replies in its thread: the setter card, then the Incomplete Typeform outbound funnel card (Sheila, Dec 2, 2026; see "Incomplete Typeform funnel card" below):
+Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) as one top-level line with image replies in its thread: the setter card, then the Incomplete Typeform outbound funnel card (Sheila, Dec 2, 2026; see "Incomplete Typeform funnel card" below), and on the weekly thread only a third card, the Call Confirmation Specialist's week (Sheila, Dec 3, 2026; see "Call confirmation card" below):
 
 | Card | When | Line | Covers | Compared with | Routine |
 |---|---|---|---|---|---|
@@ -50,3 +50,11 @@ The second image in each thread. Layout approved Dec 2, 2026 (mockup v6, `mockup
 - **Comparison:** team only, vs. the week (or month) before: the change in each total ("+12 (+19%)") and in each rate, in points. No comparison for the individual setters.
 - **Start (Sheila, Dec 2, 2026):** cards start with the week of Sun Nov 29, 2026; a period that starts earlier gets no funnel card (`skip`). The daily run saves leads that came in from Nov 11, 2026 (the last 62 days once that is later), because an older lead can be dialed or set in a card's week; the first live run reads them back from Close. The first weekly card is Mon Dec 7, 2026 (Nov 29 - Dec 5, no comparison) and the first monthly card is Fri Jan 1, 2027 (December, no comparison). The comparison starts with the period after that.
 - **Timing:** built after the setter card. Ready when today's 7am run has saved the leads (`updated_at` today). If they aren't there by 11:30am ET, the setter card is posted alone and Sheila gets one DM.
+
+## Call confirmation card (Sheila, Dec 3, 2026)
+
+The third image in the weekly thread only (the monthly thread doesn't get it), caption "Call Confirmation Specialist: call confirmation and call recovery". It shows Gino's last week, Monday to Sunday (calls by the day they were scheduled): call confirmation (calls scheduled, how many reached his queue, worked vs. not worked, and where each worked lead ended up) and call recovery (lost calls, worked, rebooked, showed, the bonus). Approved layout: `weekly/mockup/weekly-mgmt-nov23.png` in sheila-smbdh/call-confirmation-setter.
+
+- **Code and counting** live in sheila-smbdh/call-confirmation-setter: `weekly/plan.py` (the reads), `weekly/build.py` (lays out and renders `weekly/card.html`). The numbers are counted by that repo's nightly tracker run (`tracker/pipeline/supa.py`), not here.
+- **Data:** Supabase setter-data, `call_confirm_raw_records` (source `confirm_week` and `recovery_week`, record_id = the week's Monday) and `call_confirm_runs` (the latest ok run). Read only.
+- **Timing:** ready when the 5:41am ET call confirmation tracker run has data through last Sunday. If it isn't by 11:30am ET, the other cards are posted without it and Sheila gets one DM.
