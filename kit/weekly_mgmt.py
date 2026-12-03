@@ -5,10 +5,11 @@
 #   python3 weekly_mgmt.py build <days.json> <SEND> <out_dir> [--month]
 #       writes the card's .html/.png and prints JSON: ready, title_line, png, ...
 #
-# Weekly (default): SEND is the Monday the card goes out; it covers the week before (Mon to Fri), vs. the week before
-#   that. A week belongs to the month its Thursday falls in (for "Week N of <Month>").
+# Weekly (default): SEND is the Monday the card goes out; it covers the week before, Sunday to Saturday (Sheila, Dec 3,
+#   2026; was Mon to Fri), vs. the week before that. A week belongs to the month its Thursday falls in ("Week N of <Month>").
+#   Saturday and Sunday rows come from the Monday 7am inbound scorecards run (Dec 3, 2026), saved with Friday's.
 # Monthly (--month): SEND is the day it goes out (the first weekday of a month); it covers the whole calendar month
-#   before SEND's month, vs. the calendar month before that.
+#   before SEND's month, every day, vs. the calendar month before that. ready waits for the month's last weekday.
 import sys, json, datetime as dt, collections, pathlib, re, asyncio, calendar
 
 HERE = pathlib.Path(__file__).parent
@@ -18,7 +19,7 @@ COLS = 'day,setter,booked_calls,scheduled_calls,live_calls,inbound_sets,sets_can
 
 
 def mon(d): return d - dt.timedelta(days=d.weekday())
-def wk_month(m): t = m + dt.timedelta(days=3); return (t.year, t.month)
+def wk_month(s): t = s + dt.timedelta(days=4); return (t.year, t.month)   # s = the week's Sunday; t = its Thursday
 
 
 def month_span(y, m): return dt.date(y, m, 1), dt.date(y, m, calendar.monthrange(y, m)[1])
@@ -34,11 +35,11 @@ def frame(send, monthly):
         a, b = month_span(*((send.replace(day=1) - dt.timedelta(days=1)).timetuple()[:2]))
         pa, pb = month_span(*((a - dt.timedelta(days=1)).timetuple()[:2]))
         return dict(cur=(a, b), prev=(pa, pb), first=pa, need=last_weekday(b))
-    last = mon(send) - dt.timedelta(days=7); prev = last - dt.timedelta(days=7)
+    last = mon(send) - dt.timedelta(days=8); prev = last - dt.timedelta(days=7)   # Sundays
     ym = wk_month(last); n = 1; w = last - dt.timedelta(days=7)
     while wk_month(w) == ym: n += 1; w -= dt.timedelta(days=7)
-    return dict(cur=(last, last + dt.timedelta(days=4)), prev=(prev, prev + dt.timedelta(days=4)), first=prev,
-                need=last + dt.timedelta(days=4), n=n, ym=ym)
+    return dict(cur=(last, last + dt.timedelta(days=6)), prev=(prev, prev + dt.timedelta(days=6)), first=prev,
+                need=last + dt.timedelta(days=5), n=n, ym=ym)
 
 
 def plan(send, monthly):
@@ -75,7 +76,8 @@ def build(days_p, send, out_dir, monthly):
 
     L, P = agg(a, b), agg(pa, pb)
     has_prev = any(pa <= dt.date.fromisoformat(r['day']) <= pb for r in rows)
-    # ready: the last weekday's rows are in for all three setters (the 9am daily scorecards run saves them)
+    # ready: the period's last weekday is in for all three setters. The Monday 7am inbound scorecards run saves Friday,
+    # Saturday and Sunday in the same upsert (Dec 3, 2026), so a failed weekend pull never holds the card back
     have = {(r['day'], r['setter']) for r in rows}
     missing = [k for k, _ in SETTERS if (f['need'].isoformat(), k) not in have]
     vs = pa.strftime('%B') if monthly else 'the week before'
@@ -122,7 +124,7 @@ def build(days_p, send, out_dir, monthly):
         title = f"Monthly setter review: {a.strftime('%B')} {a.year}"
         stem = f"monthly-mgmt-{a.strftime('%Y-%m')}"
         foot = ("Show rate = live ÷ scheduled. Sets include sets whose closer call was later canceled (sets canceled: the "
-                "closer call never happened). The whole calendar month, weekdays.")
+                "closer call never happened). The whole calendar month, every day.")
     else:
         mname = dt.date(*f['ym'], 1).strftime('%B')
         eyebrow = 'Inbound setters · weekly management view'
@@ -131,7 +133,7 @@ def build(days_p, send, out_dir, monthly):
                  + (f"{b.day}" if b.month == a.month else f"{b.strftime('%b')} {b.day}") + f", {b.year}")
         stem = f"weekly-mgmt-{a.isoformat()}"
         foot = ("Show rate = live ÷ scheduled. Sets include sets whose closer call was later canceled (sets canceled: the "
-                "closer call never happened). A week belongs to the month its Thursday falls in.")
+                "closer call never happened). Weeks run Sunday to Saturday; a week belongs to the month its Thursday falls in.")
 
     css = "".join(re.findall(r"<style>.*?</style>", (HERE / "template.html").read_text(), re.S)).replace(
         "__FONT__", (HERE / "manrope.b64").read_text().strip())

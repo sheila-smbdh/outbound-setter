@@ -43,8 +43,8 @@ def main():
                              steps_due=x['steps_due'], steps_done=x['steps_done'], handoff=hand,
                              price=status(x, 'price'), booking=status(x, 'booking'),
                              verdict=dict(yes='Compliant', no='Not compliant', unchecked='Not checked', pto='Day off',
-                                          none='No calls').get(x['verdict'], x['verdict']),
-                             why=day_row(key, x, '')[12] or None, price_hits=x['price'], booking_hits=x['booking'], missed_steps=x.get('missed') or [],
+                                          none='No calls', weekend='Weekend').get(x['verdict'], x['verdict']),
+                             why=('Weekend: not judged' if x['verdict'] == 'weekend' else day_row(key, x, '')[12]) or None, price_hits=x['price'], booking_hits=x['booking'], missed_steps=x.get('missed') or [],
                              outbound_sets_total=ob.get('sets') if x['date'] == r['date'] else None,
                              outbound_closes_total=ob.get('closes') if x['date'] == r['date'] else None,
                              draw=key in DRAW, last_run_id=a.run_id, updated_at=now))

@@ -4,14 +4,14 @@ Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-
 
 | Card | When | Line | Covers | Compared with | Routine |
 |---|---|---|---|---|---|
-| Weekly | Mondays, 8:00am ET | "Weekly setter review: Nov 30 - Dec 4, 2026" | last week, Mon to Fri | the week before | `prompts/weekly-setter-review-routine.md` |
+| Weekly | Mondays, 8:00am ET | "Weekly setter review: Nov 29 - Dec 5, 2026" | last week, Sun to Sat | the week before | `prompts/weekly-setter-review-routine.md` |
 | Monthly | first weekday of the month, 8:00am ET | "Monthly setter review: November 2026" | last calendar month (Nov 1 - 30) | the calendar month before | `prompts/monthly-setter-review-routine.md` |
 
 Code: `kit/weekly_mgmt.py` (`--month` for the monthly card). Approved layout: mockup v7, Dec 2, 2026. The weekly card has no month section, even on the last week of a month (Sheila, Dec 2, 2026): the month is its own card.
 
 ## Data
 
-Supabase setter-data only, `public.inbound_sc_days` (one row per setter per weekday, written by the daily inbound scorecards run). No Close, Calendly or sheet reads. Weekly totals match the `inbound_sc_weeks` view.
+Supabase setter-data only, `public.inbound_sc_days` (one row per setter per day, written by the daily inbound scorecards run: weekdays, plus Saturday and Sunday from the Monday run, Dec 3, 2026). No Close, Calendly or sheet reads. Weekly totals match the `inbound_sc_weeks` view.
 
 ## What the cards show
 
@@ -23,9 +23,10 @@ Supabase setter-data only, `public.inbound_sc_days` (one row per setter per week
 
 ## Weeks and months
 
-- Weeks run Monday to Friday. A week belongs to the month its Thursday falls in, for "Week N of <Month>": Nov 30 - Dec 4, 2026 is week 1 of December.
-- The monthly card is the whole calendar month (weekdays), whatever weeks those days are in.
-- The monthly card goes out on the 1st when it is a weekday, otherwise on the Monday after: the month's last weekday is only saved by the next weekday's 7am run.
+- Weeks run Sunday to Saturday on all three cards (Sheila, Dec 3, 2026; the setter card was Monday to Friday and the call confirmation card Monday to Sunday). A week belongs to the month its Thursday falls in, for "Week N of <Month>": Nov 29 - Dec 5, 2026 is week 1 of December.
+- Weekend days (Sheila, Dec 3, 2026): the Monday 7am inbound scorecards run also saves Saturday and Sunday to `inbound_sc_days` (verdict "Weekend", never judged: no card, not compliant or a miss), so any weekend calls and sets count. Weekend rows start with Sat Dec 5, 2026; earlier weekends have none (the setters took no weekend intro calls in November).
+- The monthly card is the whole calendar month (every day, weekend rows included), whatever weeks those days are in.
+- The monthly card goes out on the 1st when it is a weekday, otherwise on the Monday after: the month's last weekday (and any weekend after it) is only saved by the next weekday's 7am run.
 
 ## Counting
 
@@ -37,7 +38,7 @@ Same counting as the daily inbound cards (`docs/INBOUND-SCORECARD.md`):
 
 ## Timing
 
-Both runs start at 8:00am ET, after the 7am inbound scorecards run. If the last weekday's rows aren't in yet, they wait; by 11:30am ET they DM Sheila instead of posting.
+Both runs start at 8:00am ET, after the 7am inbound scorecards run. If the period's last weekday isn't in yet (Monday's run saves Friday, Saturday and Sunday together), they wait; by 11:30am ET they DM Sheila instead of posting.
 
 ## Incomplete Typeform funnel card (Sheila, Dec 2, 2026)
 
@@ -53,7 +54,7 @@ The second image in each thread. Layout approved Dec 2, 2026 (mockup v6, `mockup
 
 ## Call confirmation card (Sheila, Dec 3, 2026)
 
-The third image in the weekly thread only (the monthly thread doesn't get it), caption "Call Confirmation Specialist: call confirmation and call recovery". It shows Gino's last week, Monday to Sunday (calls by the day they were scheduled): call confirmation (calls scheduled, how many reached his queue, worked vs. not worked, and where each worked lead ended up) and call recovery (lost calls, worked, rebooked, showed, the bonus). Approved layout: `weekly/mockup/weekly-mgmt-nov23.png` in sheila-smbdh/call-confirmation-setter.
+The third image in the weekly thread only (the monthly thread doesn't get it), caption "Call Confirmation Specialist: call confirmation and call recovery". It shows Gino's last week, Sunday to Saturday (Sheila, Dec 3, 2026; calls by the day they were scheduled; the nightly tracker saves these weeks as `confirm_week_sun` and `recovery_week_sun`, while Gino's own tracker, Weekly tab and bonus weeks stay Monday to Sunday): call confirmation (calls scheduled, how many reached his queue, worked vs. not worked, and where each worked lead ended up) and call recovery (lost calls, worked, rebooked, showed, the bonus). Approved layout: `weekly/mockup/weekly-mgmt-nov23.png` in sheila-smbdh/call-confirmation-setter.
 
 - **Code and counting** live in sheila-smbdh/call-confirmation-setter: `weekly/plan.py` (the reads), `weekly/build.py` (lays out and renders `weekly/card.html`). The numbers are counted by that repo's nightly tracker run (`tracker/pipeline/supa.py`), not here.
 - **Data:** Supabase setter-data, `call_confirm_raw_records` (source `confirm_week` and `recovery_week`, record_id = the week's Monday) and `call_confirm_runs` (the latest ok run). Read only.
