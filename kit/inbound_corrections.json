@@ -70,5 +70,17 @@
   "reason": "The closer note is the pinned \"001) Pre-Discovery Call\" record from the Nov 25 intro call, whose notes Jordan filled in Dec 1 at 6:26pm ET when the Nick Vaughan call was booked; its activity date stayed Nov 25",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796223876310389",
   "approved_by": "Sheila Xu (Dec 2, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-01",
+  "lead_id": "lead_VVCiqAQyLcOt2gR9STHFwyvh6oNkUA9WQJLDNboRru9",
+  "lead": "SAHIL RAI",
+  "what": "step",
+  "field": "note",
+  "value": true,
+  "reason": "Jose filled in Sahil's notes for the Jordan Zadrozny call, but his tool updated the existing activity record from Quinn's earlier no-show call instead of creating a new closer note; Sheila confirmed the notes are complete",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796224870947929?thread_ts=1796222216.392979&cid=C095GLLCU2U",
+  "approved_by": "Sheila Xu (Dec 2, 2026)"
  }
 ]
