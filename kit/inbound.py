@@ -101,6 +101,21 @@ def _inactive(D, key, reason):
                 phone_flags=[], calls_taken=0, calls=dict(booked=0, scheduled=0, live=0, rows=[]))
 
 
+def did_work_in_close(key, d):
+    """Dec 4, 2026 (Sheila): a quick check, run only on a day the setter filed off in #sales-time-off, for whether they
+    actually worked in Close: any outbound call (Incomplete Typeform dials included), any answered call, or any text
+    they sent by hand (not a sequence). Two small GETs. Inbound voicemails and sequence texts don't count."""
+    U = IN_SETTERS[key].get('user')
+    if not U: return False
+    a, b = day_bounds(d); q = dict(user_id=U, date_created__gte=a.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                                   date_created__lt=b.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'))
+    for c in get_all('/activity/call/', dict(q, _fields='id,user_id,direction,duration')):
+        if c.get('user_id') == U and (c.get('direction') == 'outbound' or (c.get('duration') or 0) > 0): return True
+    for m in get_all('/activity/sms/', dict(q, _fields='id,user_id,direction,sequence_id')):
+        if m.get('user_id') == U and m.get('direction') == 'outbound' and not m.get('sequence_id'): return True
+    return False
+
+
 def _flags(flags_dir, d):
     p = os.path.join(flags_dir, f'{d.isoformat()}.json') if flags_dir else None
     f = json.load(open(p)) if p and os.path.exists(p) else {}
@@ -468,6 +483,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
         # forgot to cancel it, and took 3 intro calls and did 2 handoff steps: he got a day-off line instead of his card.
         # Any work that day (an intro call taken, a set, a handoff step done, or a Messi flag) means it is judged as usual.
         worked = bool(calls or n_sets or ph or bh or any(x['done'] for x in due))
+        if pto and not worked and d >= FROM and not weekend: worked = did_work_in_close(key, d)   # only on a filed day off
         if d < FROM: v = 'off'
         elif weekend: v = 'weekend'
         elif pto and not worked: v = 'pto'

@@ -74,9 +74,18 @@ def main():
     dedupe = lambda xs, ks: list({tuple(x[k] for k in ks): x for x in xs}.values())
     out = dict(days=dedupe(days, ('day', 'setter')), sets=dedupe(sets, ('setter', 'lead_id', 'set_day')),
                calls=dedupe(calls, ('day', 'setter', 'lead_id')))
-    # Dec 2, 2026 (Sheila): one outbound_sc_days row per Incomplete Typeform card (jose_it, jordan_it) that dialed
+    # Dec 2, 2026 (Sheila): one outbound_sc_days row per Incomplete Typeform card (jose_it, jordan_it) that dialed.
+    # Dec 4, 2026 (Sheila): every day is saved, day off or not: a setter with no dials gets a row with 0 dials.
     for p in a.outbound:
         m = json.load(open(p)); c = m.get('cover') or {}; st = (m.get('show') or {}).get('steps') or {}
+        if m.get('in_close') is False or not m.get('date'): continue   # not in Close yet (Nick): nothing to save
+        if not m.get('dialed'):
+            k = (m.get('setter') or {}).get('key') or os.path.basename(p)[len('metrics-'):-len('.json')]
+            out.setdefault('outbound', []).append(dict(day=m['date'], setter=k, dials=0, leads_dialed=0, speed_pct=None,
+                                    pickup_pct=None, connect_pct=None, vm_pct=None, text_pct=None, dd_pct=None,
+                                    handoff_due=None, handoff_done=None, sets_to_closer=0, sets_since_start=None,
+                                    closes_since_start=None, metrics=m, last_run_id=a.run_id, updated_at=now))
+            summ[k] = dict(dials=0, sets=0); continue
         if m.get('dialed'):
             k = (m.get('setter') or {}).get('key') or 'jose_it'
             out.setdefault('outbound', []).append(dict(day=m['date'], setter=k, dials=m.get('dials'), leads_dialed=m.get('people_dialed'),
