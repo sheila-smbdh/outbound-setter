@@ -309,13 +309,14 @@ def day_metrics(D, data, earliest_first=None, with_bookings=True):
     dc=[c for c in calls if a<=c['_t']<b]
     m={'date':D.isoformat()}
     m['dials']=len(dc); m['people_dialed']=len({c['lead_id'] for c in dc})
+    # Dec 4, 2026 (Sheila): leads that came in are counted every day, dials or not (saved to outbound_sc_days)
+    new=[l for l,t in data['enr'].items() if a<=t<b]
+    m['new_leads']=len(new)
     if not dc:
         m['dialed']=False; return m
     m['dialed']=True
     t0=min(c['_t'] for c in dc); t1=max(c['_t'] for c in dc)
     m['first_call']=t0.astimezone(ET).strftime('%-I:%M%p').lower(); m['last_call']=t1.astimezone(ET).strftime('%-I:%M%p').lower()
-    new=[l for l,t in data['enr'].items() if a<=t<b]
-    m['new_leads']=len(new)
     inh=[l for l in new if t0<=data['enr'][l]<=t1]
     waits=[]; w15=0; called_new=0
     for l in new:
