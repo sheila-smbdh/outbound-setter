@@ -82,5 +82,17 @@
   "reason": "Jose filled in Sahil's notes for the Jordan Zadrozny call, but his tool updated the existing activity record from Quinn's earlier no-show call instead of creating a new closer note; Sheila confirmed the notes are complete",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796224870947929?thread_ts=1796222216.392979&cid=C095GLLCU2U",
   "approved_by": "Sheila Xu (Dec 2, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-02",
+  "lead_id": "",
+  "lead": "Viraj",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Viraj was a clear disqualified prospect; Jose mentioned a price range only to deter him from going further, which Jay accepted",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796301919191209?thread_ts=1796300496.446729&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 3, 2026)"
  }
 ]
