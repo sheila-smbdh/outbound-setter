@@ -33,6 +33,10 @@ def main():
     days, sets, calls, summ = [], [], [], {}
     for p in a.inbound:
         r = json.load(open(p)); key = r['key']; ob = r.get('outbound') or {}
+        # Dec 4, 2026 (Sheila): Nick and Justin are saved only on days with setter activity. An inactive file has no
+        # days (not in Close, no activity yet) or only earlier active days of the week (Justin): those are refreshed.
+        if r.get('active') is False and not r.get('days'):
+            summ[key] = dict(inactive=r.get('inactive_reason')); continue
         for x in r['days']:
             if x['verdict'] == 'off': continue
             hand = 'None due' if not x['steps_due'] else ('Met' if x['steps_done'] >= x['steps_due'] else 'Missed')
@@ -63,6 +67,7 @@ def main():
                              price=rw.get('price') if rw else None, booking=rw.get('booking') if rw else None,
                              last_run_id=a.run_id, updated_at=now))
         t = r.get('today') or {}
+        if r.get('active') is False: summ[key] = dict(inactive=r.get('inactive_reason')); continue
         summ[key] = dict(verdict=t.get('verdict'), sets=r['sets_today'], booked=(r.get('calls') or {}).get('booked'),
                          scheduled=(r.get('calls') or {}).get('scheduled'), live=(r.get('calls') or {}).get('live'))
     # one row per key: a later file for the same day and setter wins

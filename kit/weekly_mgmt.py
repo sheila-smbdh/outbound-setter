@@ -14,7 +14,11 @@ import sys, json, datetime as dt, collections, pathlib, re, asyncio, calendar
 
 HERE = pathlib.Path(__file__).parent
 BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
-SETTERS = [('jose', 'Jose'), ('jordan', 'Jordan'), ('dave', 'Dave')]
+SETTERS = [('jose', 'Jose'), ('jordan', 'Jordan'), ('dave', 'Dave'), ('nick', 'Nick'), ('justin', 'Justin')]
+# Dec 4, 2026 (Sheila): Nick Lomahan (new inbound setter) and Justin Wood (new closer, setting for a week or two) are
+# in the team totals and get a row, only when they have rows in the period or the one before (Supabase has rows for
+# them only on days they took setter calls). They never hold the card back: ready waits for the CORE setters only.
+CORE = ('jose', 'jordan', 'dave')
 COLS = 'day,setter,booked_calls,scheduled_calls,live_calls,inbound_sets,sets_canceled,verdict'
 
 
@@ -79,7 +83,8 @@ def build(days_p, send, out_dir, monthly):
     # ready: the period's last weekday is in for all three setters. The Monday 7am inbound scorecards run saves Friday,
     # Saturday and Sunday in the same upsert (Dec 3, 2026), so a failed weekend pull never holds the card back
     have = {(r['day'], r['setter']) for r in rows}
-    missing = [k for k, _ in SETTERS if (f['need'].isoformat(), k) not in have]
+    missing = [k for k in CORE if (f['need'].isoformat(), k) not in have]
+    shown = [(k, nm) for k, nm in SETTERS if k in CORE or k in L or (has_prev and k in P)]
     vs = pa.strftime('%B') if monthly else 'the week before'
 
     def chg(m, x, y):
@@ -111,10 +116,10 @@ def build(days_p, send, out_dir, monthly):
     Pt = P.get('team') if has_prev else None
     g = '<div class="bs"><div></div>' + ''.join(
         f'<div class="hd"><div class="k">{lab}</div>' + (f'<div class="s">{sub}</div>' if sub else '') + '</div>' for m, lab, sub in TILES)
-    g += f'<div class="sec"><b>Team</b> ({span} {vs_txt}) <i>Dave, Jordan, Jose</i></div>'
+    g += f'<div class="sec"><b>Team</b> ({span} {vs_txt}) <i>{", ".join(sorted(nm for _, nm in shown))}</i></div>'
     g += '<div class="nm">Team</div>' + cells(L.get('team'), Pt, big=True)
     g += f'<div class="sec"><b>By setter</b> ({span} {vs_txt})</div>'
-    for k, nm in SETTERS:
+    for k, nm in shown:
         g += f'<div class="nm">{nm}</div>' + cells(L.get(k), P.get(k) if has_prev else None, cmp=('rate', 'sets'))
     g += '</div>'
 

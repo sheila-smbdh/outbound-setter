@@ -30,7 +30,29 @@ import os
 IN_SETTERS = dict(
     jose=dict(name='Jose', user='user_msFtSHmZcoRAYvHX8aGrnygBzOy4u1GnLrRSFfIdcgk', draw=True, outbound=True),
     jordan=dict(name='Jordan', user='user_3IrYZLUcCBZrg2mb49wCybrxGBFTCxa5eqTHhE1ApuC', draw=True, outbound=True),
-    dave=dict(name='Dave', user='user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26', draw=False, outbound=False))
+    dave=dict(name='Dave', user='user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26', draw=False, outbound=False),
+    # Dec 4, 2026 (Sheila): two new people taking inbound setter calls. Neither has a draw or Welcome Series outbound.
+    # Nick Lomahan, new inbound setter: not in Close yet, so user stays None until resolve_users() (bali_show.py) finds
+    # him by email. No card and nothing saved until his first activity in Close (gate 'first': his first dial, text, or
+    # call on his calendar); from that day he is a regular setter (No calls, Day off, every weekday).
+    nick=dict(name='Nick', user=None, email='nicholas@smbdealhunter.xyz', full='Nick Lomahan', draw=False, outbound=False,
+              gate='first', slack='U0CPCJGN22G', aliases=('nick lomahan', 'nicholas lomahan', 'nicholas'), messi=False),
+    # Justin Wood, new closer, sets for a week or two in training. Only calls booked on the two setter links count
+    # (events: the Calendly event name Close keeps in the meeting note); his closer calls (Discovery Call links) never do.
+    # Gate 'daily': a card and Supabase rows only for days he has setter activity (a setter-link call that day, a set,
+    # or a handoff step due); once he only takes closer calls, his card stops on its own.
+    justin=dict(name='Justin', user='user_iZ0tRsvyofbEwrVF0eFOW3fmFAgGNry2FNfiysFTpYN', email='justin@smbdealhunter.xyz',
+                full='Justin Wood', draw=False, outbound=False, gate='daily', events='setter', slack='U0CMMQMSQMR',
+                aliases=('justin wood',), messi=False))
+# messi=False: Messi's daily price and direct-booking checks don't cover this setter yet, so their price and booking
+# show "not checked" (never green) even when Messi's all-clear post is in; Messi's alerts about them still count. Set it
+# to True (or remove it) once Messi's posts name them (Sheila to ask Messi, Dec 4, 2026).
+# The setter booking links (Sheila's "Calendly Links - Volv" sheet, Dec 4, 2026): emorg_intro "Intro Call Unqualified
+# Apps to Setter" and wb_intro "Welcome Call from Newsletter to Setter". The three closer links (emorg_startnow, sdrs_c2,
+# sdrb_c2) are "Discovery Call with SMB Deal Hunter Pro" (plus " - S2C", " - O2C"): a closer call, never a setter call.
+SETTER_EVENTS = ('intro call with smb deal hunter pro', 'welcome call with smb deal hunter pro')
+EVENTS = None    # while a setter with events='setter' is selected: only meetings booked on the setter links count
+NEW_FROM = dt.date(2026, 11, 29)   # first activity is looked for from here (both were added to Close Nov 29 or later)
 IN_FROM = dt.date(2026, 11, 16)    # inbound handoff steps count from this week (Mon Nov 16, 2026)
 IN_LOOK = 21                       # days back for sets whose reminders fall in the week
 IN_WINDOW = dt.timedelta(hours=24)
@@ -38,6 +60,45 @@ CORR = []
 
 
 def _monday(d): return d - dt.timedelta(days=d.weekday())
+
+
+def event_name(x):
+    """The Calendly event name Close keeps in a meeting's note ("Event Name\\n<name>"), lower case, or ''."""
+    m = re.search(r'Event Name\s*\n\s*(.+)', x.get('note') or '')
+    return ' '.join(m.group(1).lower().split()) if m else ''
+
+
+def _setter_mtg(x):
+    """A meeting that counts as a setter call: any meeting, or, for a setter with events='setter' (Justin), only one
+    booked on a setter link (Dec 4, 2026)."""
+    return EVENTS is None or event_name(x) in EVENTS
+
+
+_FIRST = {}
+def first_activity(key):
+    """The ET day of the setter's first activity in Close from NEW_FROM (Dec 4, 2026): a setter call on their calendar
+    (its start day), and for gate 'first' also their first dial or text. None when there is none yet."""
+    if key in _FIRST: return _FIRST[key]
+    cfg = IN_SETTERS[key]; U = cfg['user']; ts = []
+    since = day_bounds(NEW_FROM)[0].astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
+    ev = SETTER_EVENTS if cfg.get('events') == 'setter' else None
+    for x in get_all('/activity/meeting/', {'user_id': U, 'date_created__gte': since}):
+        if x.get('user_id') == U and x.get('lead_id') and x.get('starts_at') and (ev is None or event_name(x) in ev):
+            ts.append(pt(x['starts_at']))
+    if cfg.get('gate') == 'first':
+        for ep in ('/activity/call/', '/activity/sms/'):
+            ts += [pt(x['date_created']) for x in get_all(ep, {'user_id': U, 'date_created__gte': since, '_fields': 'id,user_id,date_created'})
+                   if x.get('user_id') == U]
+    _FIRST[key] = etd(min(ts)) if ts else None
+    return _FIRST[key]
+
+
+def _inactive(D, key, reason):
+    """No card and nothing saved for this setter today (Dec 4, 2026): not in Close yet, or no setter activity yet."""
+    cfg = IN_SETTERS[key]
+    return dict(key=key, name=cfg['name'], date=D.isoformat(), draw=cfg['draw'], active=False, inactive_reason=reason,
+                days=[], today=None, day_off=False, sets_today=0, sets_week=0, sets_canceled_today=0, rows=[], ledger=[],
+                phone_flags=[], calls_taken=0, calls=dict(booked=0, scheduled=0, live=0, rows=[]))
 
 
 def _flags(flags_dir, d):
@@ -52,8 +113,19 @@ def _flags(flags_dir, d):
     return out
 
 
+def _flags_for(flags_dir, d, key):
+    """_flags for one setter: not checked when Messi doesn't cover them yet (messi=False, Dec 4, 2026)."""
+    f = _flags(flags_dir, d)
+    if IN_SETTERS[key].get('messi', True) is False:
+        for k in ('price', 'booking'): f[k]['checked'] = False
+    return f
+
+
 def _mine(hits, key):
-    nm = IN_SETTERS[key]['name'].lower()
+    cfg = IN_SETTERS[key]; nm = cfg['name'].lower()
+    if cfg.get('full'):   # Dec 4, 2026: Nick and Justin by full name too ("Nick" alone could be Nick Vaughan)
+        names = {key, cfg['full'].lower(), *cfg.get('aliases', ())}
+        return [h for h in hits if ' '.join((h.get('setter') or '').lower().split()) in names]
     return [h for h in hits if (h.get('setter') or '').strip().lower() in (key, nm) or
             (h.get('setter') or '').strip().lower().startswith(nm + ' ')]
 
@@ -133,7 +205,7 @@ def inbound_sets(D, U, start, it_leads):
                                            'date_created__lt': utc(b)})
     joined = collections.defaultdict(list)          # lead -> [(zoom start, intro meeting created)]
     for y in intro:
-        if y.get('user_id') != U or not y.get('lead_id') or _dead_meeting(y): continue
+        if y.get('user_id') != U or not y.get('lead_id') or _dead_meeting(y) or not _setter_mtg(y): continue
         z = _zoom(y)
         if z and z[2] and z[0] < b: joined[y['lead_id']].append((z[0], pt(y['date_created'])))
     out = []
@@ -141,7 +213,8 @@ def inbound_sets(D, U, start, it_leads):
         if l in it_leads: continue                  # Incomplete Typeform lead: an outbound set (the setter's outbound card)
         lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
         for y in lm: y['_t'] = pt(y['date_created'])
-        cl = sorted([x for x in lm if x.get('user_id') in CLOSERS], key=lambda x: x['_t'])   # canceled too (Dec 2, 2026)
+        # canceled too (Dec 2, 2026); never the setter's own closer call (Justin, a closer, Dec 4, 2026)
+        cl = sorted([x for x in lm if x.get('user_id') in CLOSERS and x.get('user_id') != U], key=lambda x: x['_t'])
         if not cl: continue
         oc = _q(get_all, '/activity/call/', {'lead_id': l, '_fields': 'id,date_created,direction,user_id,call_method'})
         msgs = None
@@ -172,13 +245,13 @@ def inbound_sets(D, U, start, it_leads):
     booked = collections.defaultdict(list)
     for y in intro:
         if y.get('user_id') == U and y.get('lead_id') and y['lead_id'] not in joined and y['lead_id'] not in it_leads \
-                and not (y.get('title') or '').lower().startswith('canceled'):
+                and not (y.get('title') or '').lower().startswith('canceled') and _setter_mtg(y):
             booked[y['lead_id']].append(pt(y['date_created']))
     for l, its in booked.items():
         lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
         for y in lm: y['_t'] = pt(y['date_created'])
-        if any(y.get('user_id') == U and _zoom(y) and _zoom(y)[2] for y in lm): continue
-        cl = sorted([x for x in lm if x.get('user_id') in CLOSERS and not _dead_meeting(x)
+        if any(y.get('user_id') == U and _setter_mtg(y) and _zoom(y) and _zoom(y)[2] for y in lm): continue
+        cl = sorted([x for x in lm if x.get('user_id') in CLOSERS and x.get('user_id') != U and not _dead_meeting(x)
                      and day_bounds(start)[0] <= x['_t'] < b and x['_t'] > min(its)], key=lambda x: x['_t'])
         if not cl: continue
         oc = _q(get_all, '/activity/call/', {'lead_id': l})
@@ -240,7 +313,7 @@ def setter_meetings(D, U, back=90):
     utc = lambda t: t.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
     ms = get_all('/activity/meeting/', {'user_id': U, 'date_created__gte': utc(a - dt.timedelta(days=back)),
                                         'date_created__lt': utc(b)})
-    return [x for x in ms if x.get('user_id') == U and x.get('lead_id') and x.get('starts_at')]
+    return [x for x in ms if x.get('user_id') == U and x.get('lead_id') and x.get('starts_at') and _setter_mtg(x)]
 
 
 def call_counts(D, U, ms=None):
@@ -262,12 +335,12 @@ def call_counts(D, U, ms=None):
             ct = pt(x.get('date_updated') or x['date_created'])
             lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
             rebooked = any(y.get('id') != x.get('id') and abs(pt(y['date_created']) - ct) <= RESCHED_GAP
-                           and y.get('user_id') == U for y in lm)
+                           and y.get('user_id') == U and _setter_mtg(y) for y in lm)
             if etd(ct) < D: why = 'rescheduled before the call day' if rebooked else 'canceled before the call day'
             elif rebooked and ct < start: why = 'rescheduled before the call'
         if why is None and not live and alive:   # moved on the calendar: a new call booked with the setter before this one
             lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
-            nb = [pt(y['date_created']) for y in lm if y.get('user_id') == U and y.get('starts_at') and pt(y['starts_at']) >= b
+            nb = [pt(y['date_created']) for y in lm if y.get('user_id') == U and _setter_mtg(y) and y.get('starts_at') and pt(y['starts_at']) >= b
                   and not _dead_meeting(y) and min(pt(x['date_created']) for x in alive) < pt(y['date_created']) < start]
             if nb: why = 'rescheduled before the call day' if etd(min(nb)) < D else 'rescheduled before the call'
         if why is None and not live:   # a text or email asking to cancel or move it
@@ -309,16 +382,26 @@ def call_counts(D, U, ms=None):
 
 
 def run_inbound(D, key, flags_dir=None, now=None):
-    global BALI, STEPS_FROM, HANDOFF_MIN, SETTER, CLOSES_FROM
-    cfg = IN_SETTERS[key]; U = cfg['user']; now = now or dt.datetime.now(UTC)
-    res = dict(key=key, name=cfg['name'], date=D.isoformat(), draw=cfg['draw'])
+    global BALI, STEPS_FROM, HANDOFF_MIN, SETTER, CLOSES_FROM, EVENTS
+    cfg = IN_SETTERS[key]
+    if not cfg.get('user'): resolve_users(IN_SETTERS)   # Dec 4, 2026: Nick isn't in Close yet
+    U = cfg['user']; now = now or dt.datetime.now(UTC)
+    EVENTS = SETTER_EVENTS if cfg.get('events') == 'setter' else None
+    FROM = IN_FROM
+    if cfg.get('gate'):   # Dec 4, 2026 (Sheila): Nick and Justin start with their first activity in Close
+        if not U: return _inactive(D, key, 'not in Close yet')
+        f = first_activity(key)
+        if not f or f > D: return _inactive(D, key, 'no setter activity in Close yet')
+        FROM = max(IN_FROM, f)
+    res = dict(key=key, name=cfg['name'], date=D.isoformat(), draw=cfg['draw'], active=True)
     # outbound tile (Jose and Jordan): closes / outbound sets since they started outbound (Oct 20), every list
     if cfg['outbound']:
         use_setter(key)
         osets = closer_sets(D); ocl = closes_to_date(D); since = CLOSES_FROM.isoformat()
     # Dec 2, 2026 (Sheila): Jordan's Incomplete Typeform sets leave his inbound card too, from the Dec 3 run (Jose's since Nov 20)
-    it_leads = list_leads(U, AB_USER_FIELD) if key in ('jose', 'jordan') else set()
-    BALI = U; SETTER = dict(key=key, name=cfg['name']); STEPS_FROM = IN_FROM
+    # Dec 4, 2026: Nick's too (he will dial Incomplete Typeform leads)
+    it_leads = list_leads(U, AB_USER_FIELD) if key in ('jose', 'jordan', 'nick') else set()
+    BALI = U; SETTER = dict(key=key, name=cfg['name']); STEPS_FROM = FROM
     if cfg['outbound']:
         # Nov 26, 2026 (Sheila): an inbound set (from Nov 16) is not also an outbound set, and its close is not an
         # outbound close
@@ -356,7 +439,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
     a, b = day_bounds(D); zoom_by_day = collections.defaultdict(list)
     for y in get_all('/activity/meeting/', {'user_id': U, 'date_created__gte': (day_bounds(mon)[0] - dt.timedelta(days=IN_LOOK)).astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
                                              'date_created__lt': b.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')}):
-        if y.get('user_id') != U or _dead_meeting(y): continue
+        if y.get('user_id') != U or _dead_meeting(y) or not _setter_mtg(y): continue
         z = _zoom(y)
         if z and z[2] and day_bounds(mon)[0] <= z[0] < b: zoom_by_day[etd(z[0])].append(z)
     # each weekday Mon..D: sets, handoff steps due, price and booking flags, verdict.
@@ -373,7 +456,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
         weekend = d.weekday() > 4
         if weekend and d != D: continue
         due = [x for s in ledger for x in s['steps'] if x['due'] == d]
-        fl = _flags(flags_dir, d)
+        fl = _flags_for(flags_dir, d, key)
         ph = _price_kept(_mine(fl['price']['hits'], key), d); bh = book_by_day.get(d, [])
         n_sets = sum(1 for s in ledger if etd(s['set_t']) == d)
         n_canc = sum(1 for s in ledger if etd(s['set_t']) == d and s.get('canceled'))
@@ -381,14 +464,17 @@ def run_inbound(D, key, flags_dir=None, now=None):
         calls = len(zoom_by_day.get(d, []))
         idle = not calls and not n_sets and not due
         pto = key in fl['off']
-        if d < IN_FROM: v = 'off'
+        if d < FROM: v = 'off'
         elif weekend: v = 'weekend'
         elif pto and not n_sets and not ph and not bh: v = 'pto'   # worked anyway (a set, or Messi flagged a call): judged as usual
         elif ph or bh or not hand_ok: v = 'no'
         elif idle: v = 'none'
         elif not fl['price']['checked'] or not fl['booking']['checked']: v = 'unchecked'
         else: v = 'yes'
-        cc = call_counts(d, U, week_ms) if d >= IN_FROM else None   # booked, scheduled, live (Sheila, Nov 23, 2026)
+        cc = call_counts(d, U, week_ms) if d >= FROM else None   # booked, scheduled, live (Sheila, Nov 23, 2026)
+        # Dec 4, 2026 (Sheila): Justin (gate 'daily') counts only on days he took setter calls: a setter-link call that
+        # day, a set, or a handoff step due. Any other day is 'off' (no card, nothing saved), so his closer days stay out.
+        if cfg.get('gate') == 'daily' and v != 'off' and not (n_sets or due or calls or (cc and cc['booked'])): v = 'off'
         days.append(dict(date=d.isoformat(), dow=d.strftime('%a'), verdict=v, sets=n_sets, sets_canceled=n_canc, steps_due=len(due), calls=calls, idle=idle, pto=pto,
                          booked=cc['booked'] if cc else None, scheduled=cc['scheduled'] if cc else None,
                          live=cc['live'] if cc else None, call_rows=cc['rows'] if cc else [],
@@ -397,13 +483,15 @@ def run_inbound(D, key, flags_dir=None, now=None):
                          missed=[f"{STEP_SHORT_IN[x['step']]} for {x['lead']}" for x in due if not x['done']]))
     today = days[-1] if days and days[-1]['date'] == D.isoformat() else None
     res['days'] = days; res['today'] = today
+    if today is None or today['verdict'] == 'off':   # Dec 4, 2026: no setter activity on D (Justin): no card for D
+        res['active'] = False; res['inactive_reason'] = 'no setter calls that day'
     # day off on D (Sheila, Nov 27, 2026): the routine posts "<name> took <day> off - no calls" instead of this card
     res['day_off'] = bool(today and today['verdict'] == 'pto')
     res['sets_today'] = sum(1 for s in ledger if etd(s['set_t']) == D)
     res['sets_week'] = sum(1 for s in ledger if mon <= etd(s['set_t']) <= D)
     res['sets_canceled_today'] = sum(1 for s in ledger if etd(s['set_t']) == D and s.get('canceled'))
     # table rows: sets made on D, then earlier sets with a reminder due on D
-    flags = _flags(flags_dir, D)
+    flags = _flags_for(flags_dir, D, key)
     ph = _price_kept(_mine(flags['price']['hits'], key), D); bh = book_by_day.get(D, [])
     rows = []
     for s in ledger:

@@ -2,7 +2,7 @@
 
 Read `README.md` first in every new session, then `docs/RUNBOOK.md` before any run. The runbook wins over any prompt when they disagree.
 
-- Owner: Sheila Xu (sheila@smbdealhunter.xyz). Subjects: the Welcome Series setters Jose Rodriguez and Jordan Kempster, one daily card each (runbook, "Three setters and the v5 cards"). Bali (Jabali Dumas) left the team; since Nov 11, 2026 (Sheila) he gets no daily card.
+- Owner: Sheila Xu (sheila@smbdealhunter.xyz). New Dec 4, 2026 (Sheila): Nick Lomahan (new inbound setter) and Justin Wood (new closer, setting in training) get inbound cards in #setter-sync on days with setter activity in Close, and Nick an Incomplete Typeform card in Sheila's DM; see `docs/INBOUND-SCORECARD.md`, "New setters". Subjects: the Welcome Series setters Jose Rodriguez and Jordan Kempster, one daily card each (runbook, "Three setters and the v5 cards"). Bali (Jabali Dumas) left the team; since Nov 11, 2026 (Sheila) he gets no daily card.
 - Read-only everywhere: never write to Close, never post to Slack, never message Bali, Jose or Jordan. Sheila forwards the scorecard herself.
   One exception (Sheila, Oct 22, 2026; was her own DM from Oct 21): the Abandoned Typeform card and its Close links message go to the Slack group DM C0C11LAF4DB (Sheila, Bali, Zain, Helen, Jay) and nowhere else. See `docs/ABANDONED-TYPEFORM.md`.
   Second exception (Sheila, Oct 22, 2026; was her own DM from Oct 21): the daily setter scorecards routine posts Jose's and Jordan's cards (Bali's until he left, Nov 11, 2026) to the Slack channel C0C9VANP6QN (Sheila, the three setters, Helen, Jay, Zain) and nothing else there; problems with the run go to Sheila's own DM (D0BLE68V517). See `prompts/setter-scorecards-routine.md`.

@@ -38,7 +38,8 @@ def verdict_box(r):
         miss = [k for k, c in (("price", t.get("price_checked")), ("booking", t.get("booking_checked"))) if not c]
         head, cls = "Not checked yet: the " + " and ".join(miss) + " check" + ("s" if len(miss) > 1 else "") + " didn't come in", "verdict unc"
     # a day off shows as "-" (Sheila, Nov 27, 2026); a no-calls day stays plain, neither green nor red
-    dots = "".join('<span>-</span>' if d["verdict"] == "pto" else
+    # Dec 4, 2026: a day with no setter calls for Justin ("off") shows as "-" too
+    dots = "".join('<span>-</span>' if d["verdict"] in ("pto", "off") else
                    f'<span class="{dict(yes="y", no="n", unchecked="u").get(d["verdict"], "")}">{d["dow"]}</span>' for d in r["days"])
     # the rest of the week, not reached yet
     seen = {d["dow"] for d in r["days"]}

@@ -17,8 +17,11 @@ exec(open(os.path.join(here, 'close_direct.py')).read(), G)
 for f in ['bali_metrics.py', 'bali_cover.py', 'bali_show.py', 'bali_slack.py']:
     exec(compile(open(os.path.join(here, f)).read(), f, 'exec'), G)
 D = dt.date.fromisoformat(a.date); res = {}
+G['resolve_users']()   # Dec 4, 2026: nick_it has no Close user until Nick is added to Close
 for key in [k for k in a.keys if k != 'none']:   # 'none': only the --leads step
     t0 = time.time()
+    if not G['SETTERS'][key].get('user'):   # not in Close yet (Nick): no card, no no-dials line
+        res[key] = dict(dialed=False, in_close=False, assigned=0); continue
     G['use_setter'](key)
     m = G['run_show'](D, G['run_cover'](D))
     m['slack_check'] = {'skipped': 'not sent'}
@@ -26,6 +29,8 @@ for key in [k for k in a.keys if k != 'none']:   # 'none': only the --leads step
     json.dump(m, open(p, 'w'), default=str)
     res[key] = dict(dialed=m.get('dialed'), dials=m.get('dials'), people=m.get('people_dialed'),
                     file=p, seconds=round(time.time() - t0))
+    # Dec 4, 2026 (Sheila): Nick's no-dials line only once he has Incomplete Typeform leads assigned to him
+    if key == 'nick_it': res[key]['assigned'] = len(G['ONLY'] or ())
 print(json.dumps(res, indent=1))
 
 if a.leads:
@@ -54,7 +59,8 @@ if a.leads:
         if l and lo <= t < hi and (l not in came or t < came[l]): came[l] = t
     rows = {l: dict(lead_id=l, lead_name=None, came_in_at=t.isoformat(), came_in_day=etd(t).isoformat(), setter=None,
                     first_dial_at=None, first_dial_by=None, set_at=None, set_by=None, closer=None) for l, t in came.items()}
-    for key, nm in (('jose_it', 'jose'), ('jordan_it', 'jordan')):
+    for key, nm in (('jose_it', 'jose'), ('jordan_it', 'jordan'), ('nick_it', 'nick')):   # Nick from Dec 4, 2026
+        if not G['SETTERS'][key].get('user'): continue   # not in Close yet
         G['use_setter'](key); mine = G['ONLY'] & set(rows)
         for l in mine: rows[l]['setter'] = nm
         data = G['load'](Y, back=(Y - G['CLOSES_FROM']).days)
@@ -70,6 +76,6 @@ if a.leads:
     p = os.path.join(a.out, 'it-leads.json'); json.dump(list(rows.values()), open(p, 'w'), default=str)
     v = list(rows.values())
     print(json.dumps(dict(leads=dict(file=p, through=Y.isoformat(), start=S0.isoformat(), rows=len(v),
-        by_setter={k: sum(1 for r in v if r['setter'] == k) for k in ('jose', 'jordan', None)},
+        by_setter={k: sum(1 for r in v if r['setter'] == k) for k in ('jose', 'jordan', 'nick', None)},
         dialed=sum(1 for r in v if r['first_dial_at']), sets=sum(1 for r in v if r['set_at']),
         seconds=round(time.time() - t0))), indent=1, default=str))

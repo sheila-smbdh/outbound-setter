@@ -21,8 +21,30 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | Card | Who | KPIs | Draw |
 |---|---|---|---|
 | Inbound | Jose Rodriguez, Jordan Kempster | 1 handoff steps 100%, 2 no price, 3 no direct-to-closer booking | Yes, weekly; a compliant day needs all 3 |
+| Inbound | Nick Lomahan, Justin Wood (Dec 4, 2026; only on days with setter activity, see "New setters") | Same 3 KPIs | No draw |
 | Inbound | Dave (David Martin, Close user `user_sByZkVjk2If3ioL4CC26O5JmTWuzzKzDEjr9fzZHJ26`) | Same 3 KPIs | No draw. **No card posted from Dec 1, 2026** (see below) |
 | Incomplete Typeform outbound | Jose; Jordan from the Dec 3, 2026 run (Sheila, Dec 2, 2026) | Same tiles as the Welcome Series v5 card | Tracked only, no effect on KPIs or the draw |
+
+## New setters: Nick Lomahan and Justin Wood (Sheila, Dec 4, 2026)
+
+| | Nick Lomahan | Justin Wood |
+|---|---|---|
+| Role | New inbound setter; will also dial Incomplete Typeform leads | New closer, setting for a week or two in training |
+| Close user | Not in Close yet (Dec 4): found by email `nicholas@smbdealhunter.xyz` on each run | `user_iZ0tRsvyofbEwrVF0eFOW3fmFAgGNry2FNfiysFTpYN`, also added to `CLOSERS` |
+| Slack (time off) | `U0CPCJGN22G` | `U0CMMQMSQMR` |
+| Card starts | His first activity in Close (a call on his calendar, a dial or a text), from Nov 29, 2026 | His first call on a setter link |
+| After that | A regular setter: a card every weekday ("No calls", "Day off" as for Jose and Jordan) | A card only on days with setter activity: a setter-link call that day, a set made, or a handoff step due. Other days are not judged, not saved and show "-" in the week. When he only takes closer calls his card stops on its own |
+| What counts | Every meeting on his calendar, like Jose and Jordan | Only meetings booked on the two setter links (below) |
+| Incomplete Typeform | `nick_it` card to Sheila's DM once he dials those leads; no-dials line only once leads are assigned to him; in the funnel card once he has leads | None |
+| Draw | No | No |
+
+- **Setter links vs. closer links** (Sheila's "Calendly Links - Volv" sheet, `1dwAuX4X9oLn8xntUrKURNn49_Xscl3txfF2ODdiw9bg`). Close keeps the Calendly event name in the meeting note ("Event Name"), which is how a setter call is told from a closer call (`SETTER_EVENTS`, `event_name()` in `kit/inbound.py`):
+  - Setter links (count): `emorg_intro` "Intro Call With SMB Deal Hunter Pro" (Intro Call Unqualified Apps to Setter) and `wb_intro` "Welcome Call with SMB Deal Hunter Pro" (Welcome Call from Newsletter to Setter).
+  - Closer links (never count): `emorg_startnow` "Discovery Call with SMB Deal Hunter Pro", `sdrs_c2_startnow` "... - S2C", `sdrb_c2_startnow` "... - O2C", and anything else on his calendar (personal links, follow-ups).
+  - Justin's own closer meetings are never one of his sets. His closer call data is in the call reviewer project, not here.
+- Not in Close, or no activity yet: `run_inbound.py` prints verdict "inactive" with the reason; no card, no line, no Supabase rows.
+- Messi: his daily price and direct-booking checks cover Dave, Jose and Jordan only, so Nick's and Justin's price and booking show "not checked" (`messi=False` in `IN_SETTERS`), never green, and their days are "Not checked" rather than compliant. Any Messi alert that names them still counts. Once Messi covers them, set `messi` to True.
+- Checked Dec 4, 2026 on Yobani Mendoza (a closer who also takes setter-link calls) standing in for Justin: Nov 30 counted 9 people booked on the setter links (Dinesh booked twice, counted once), his Discovery Call and his personal "Intro with Yobani" link left out; Dec 1 and Dec 2, 2 each. Matches Close.
 
 Dave (Sheila, Dec 2, 2026): from the Dec 1, 2026 card on, Dave gets no inbound card and no day-off line in #setter-sync. The routine still runs `run_inbound.py` for him and saves his days to Supabase, so his history continues; it does not render or post his card. Jay and Sheila agreed this Dec 1, 2026.
 
@@ -124,10 +146,10 @@ Every run records everything in setter-data (`suoblmuvrmyfmuvlhqce`), tables in 
 
 | Table | One row per |
 |---|---|
-| `inbound_sc_days` | setter (Jose, Jordan, Dave) per weekday, plus Saturday and Sunday from the Monday run (verdict "Weekend", never judged; Sheila, Dec 3, 2026): intro calls, sets, sets canceled (Dec 2, 2026), booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
+| `inbound_sc_days` | setter (Jose, Jordan, Dave; Nick and Justin on their active days from Dec 4, 2026) per weekday, plus Saturday and Sunday from the Monday run (verdict "Weekend", never judged; Sheila, Dec 3, 2026): intro calls, sets, sets canceled (Dec 2, 2026), booked/scheduled/live, the three KPIs, verdict and why, Messi's hits, outbound totals |
 | `inbound_sc_sets` | inbound set: lead, closer, set and call times, each handoff step, price and booking, canceled (Dec 2, 2026) |
 | `inbound_sc_calls` | lead per day on the setter's calendar: scheduled, live, why removed |
-| `outbound_sc_days` | Incomplete Typeform card per setter per day it dialed, setter `jose_it` or `jordan_it` (from Dec 3, 2026) (key numbers and the full metrics) |
+| `outbound_sc_days` | Incomplete Typeform card per setter per day it dialed, setter `jose_it` or `jordan_it` (from Dec 3, 2026), `nick_it` (Dec 4, 2026) (key numbers and the full metrics) |
 | `outbound_sc_leads` | One row per Incomplete Typeform lead (Sheila, Dec 2, 2026): when it came in, assigned setter, first dial, outbound set to a closer. Written by `run_direct.py <D> none --leads <yesterday>` and re-saved each day for leads from the last 62 days (from Nov 11, 2026). Read by the funnel card in the weekly and monthly setter reviews (`docs/WEEKLY-MANAGEMENT.md`) |
 | `inbound_sc_runs` | run: card day, status, summary |
 | `inbound_sc_weeks` (view) | setter and team per Mon-Fri week: booked, scheduled, live, show rate (live / scheduled), total sets, sets canceled (Dec 2, 2026) |

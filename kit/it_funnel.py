@@ -24,8 +24,11 @@ ET = ZoneInfo('America/New_York')
 BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
 START = dt.date(2026, 11, 29)   # Sheila, Dec 2, 2026: from the week of Nov 29, so the first weekly card is Dec 7
 COLS = 'lead_id,came_in_day,setter,first_dial_at,set_at,updated_at'
-JOSE, JORDAN, NONE = '#2256b8', '#e0861a', '#9a9ca1'
-SETTERS = [('jose', 'Jose', JOSE), ('jordan', 'Jordan', JORDAN)]
+JOSE, JORDAN, NICK, NONE = '#2256b8', '#e0861a', '#2a9d6f', '#9a9ca1'
+# Dec 4, 2026 (Sheila): Nick Lomahan (green) once Incomplete Typeform leads are assigned to him; shown only when he has
+# a lead, dial or set in the period or the one before.
+ALL_SETTERS = [('jose', 'Jose', JOSE), ('jordan', 'Jordan', JORDAN), ('nick', 'Nick', NICK)]
+SETTERS = ALL_SETTERS
 
 
 def frame(send, monthly):
@@ -58,7 +61,7 @@ def tally(rows, a, b):
     inside = lambda s: bool(s) and beg <= ts(s) < end
     for step in ('came', 'dialed', 'sets'): out[step] = {k: 0 for k, _, _ in SETTERS + [(None, '', '')]}
     for r in rows:
-        k = r.get('setter') if r.get('setter') in ('jose', 'jordan') else None
+        k = r.get('setter') if r.get('setter') in {s for s, _, _ in SETTERS} else None
         if a.isoformat() <= r['came_in_day'] <= b.isoformat(): out['came'][k] += 1
         if inside(r.get('first_dial_at')): out['dialed'][k] += 1
         if inside(r.get('set_at')): out['sets'][k] += 1
@@ -84,6 +87,13 @@ def build(leads_p, send, out_dir, monthly):
         rows += page
     if len({r['lead_id'] for r in rows}) != len(rows): raise SystemExit('duplicate lead_id across pages')
     ready = any(ts(r['updated_at']).astimezone(ET).date() == send for r in rows if r.get('updated_at'))
+    global SETTERS   # Jose and Jordan always; Nick only once he has leads in the two periods (Dec 4, 2026)
+    lo_p = (pa if pa >= START else a).isoformat()
+    def touched(k):
+        return any(r.get('setter') == k and (lo_p <= r['came_in_day'] <= b.isoformat() or
+                   any(x and lo_p <= ts(x).astimezone(ET).date().isoformat() <= b.isoformat() for x in (r.get('first_dial_at'), r.get('set_at'))))
+                   for r in rows)
+    SETTERS = [x for x in ALL_SETTERS if x[0] in ('jose', 'jordan') or touched(x[0])]
     L = tally(rows, a, b); has_prev = pa >= START; P = tally(rows, pa, pb) if has_prev else None
     T = {k: sum(v.values()) for k, v in L.items()}; TP = {k: sum(v.values()) for k, v in P.items()} if P else None
 
@@ -171,7 +181,7 @@ def build(leads_p, send, out_dir, monthly):
     page = f"""<!doctype html><html data-theme="light"><head><meta charset="utf-8"><title>Incomplete Typeform funnel</title>{css}</head><body>
 <div class="card" id="c"><div><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1>
 <div class="meta">Sent {send.strftime('%A')}, {send.strftime('%b')} {send.day}, {send.year}</div></div>
-<p class="sub">Team funnel (Jose and Jordan), {html.escape(vs)}. Dials and sets count in the {'month' if monthly else 'week'} they happened, whenever the lead came in.</p>
+<p class="sub">Team funnel ({' and '.join(nm for _, nm, _ in SETTERS) if len(SETTERS) < 3 else ', '.join(nm for _, nm, _ in SETTERS[:-1]) + ' and ' + SETTERS[-1][1]}), {html.escape(vs)}. Dials and sets count in the {'month' if monthly else 'week'} they happened, whenever the lead came in.</p>
 <div class="gb">{body}</div>
 <div class="lg">{legend}</div>
 <p class="ft">{foot}</p>

@@ -50,8 +50,28 @@ SETTERS = dict(
     # Dec 2, 2026 (Sheila): Jordan's Incomplete Typeform outbound card, same rules as jose_it (from the Dec 3 run).
     jordan_it=dict(name='Jordan', speed_min=20, user='user_3IrYZLUcCBZrg2mb49wCybrxGBFTCxa5eqTHhE1ApuC', since=dt.date(2026, 11, 11), ab_only=True,
                    hours=[(dt.date(2026, 10, 20), 'America/Denver', '09:00', '17:00', 'MT'),
-                          (dt.date(2026, 11, 1), 'America/Chicago', '09:00', '17:00', 'CT')]))
+                          (dt.date(2026, 11, 1), 'America/Chicago', '09:00', '17:00', 'CT')]),
+    # Dec 4, 2026 (Sheila): Nick Lomahan, new inbound setter, will also dial Incomplete Typeform leads. Not in Close yet:
+    # user stays None until resolve_users() finds him by email (no card while he isn't in Close). Same rules as jose_it.
+    # Work hours not given yet: 9am-5pm ET until Sheila says otherwise.
+    nick_it=dict(name='Nick', speed_min=20, user=None, email='nicholas@smbdealhunter.xyz', full='Nick Lomahan',
+                 since=dt.date(2026, 12, 4), ab_only=True,
+                 hours=[(dt.date(2026, 12, 4), 'America/New_York', '09:00', '17:00', 'ET')]))
 SETTER = dict(key='bali', **SETTERS['bali'])
+
+
+def resolve_users(*tables):
+    """Fill in the Close user id of every entry (in SETTERS and any other dicts passed) that has an email but no user
+    yet, from GET /user/ (Dec 4, 2026: Nick Lomahan was hired before he had a Close login). Matched by email, then by
+    full name. Entries not found keep user None: no card for them."""
+    todo = [c for t in (SETTERS,) + tables for c in t.values() if not c.get('user') and c.get('email')]
+    if not todo: return
+    us = get_all('/user/', {})
+    nm = lambda u: ' '.join(((u.get('first_name') or '') + ' ' + (u.get('last_name') or '')).lower().split())
+    for c in todo:
+        u = next((u for u in us if (u.get('email') or '').lower() == c['email'].lower()), None) or \
+            next((u for u in us if c.get('full') and nm(u) == c['full'].lower()), None)
+        if u: c['user'] = u['id']
 
 def use_setter(key):
     """Point every helper at one setter: their Close user (BALI), their list (LIST) and their start dates.
