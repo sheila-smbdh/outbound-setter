@@ -464,9 +464,13 @@ def run_inbound(D, key, flags_dir=None, now=None):
         calls = len(zoom_by_day.get(d, []))
         idle = not calls and not n_sets and not due
         pto = key in fl['off']
+        # Dec 4, 2026 (Sheila): check whether the setter worked before trusting #sales-time-off. Jose filed Dec 3 off,
+        # forgot to cancel it, and took 3 intro calls and did 2 handoff steps: he got a day-off line instead of his card.
+        # Any work that day (an intro call taken, a set, a handoff step done, or a Messi flag) means it is judged as usual.
+        worked = bool(calls or n_sets or ph or bh or any(x['done'] for x in due))
         if d < FROM: v = 'off'
         elif weekend: v = 'weekend'
-        elif pto and not n_sets and not ph and not bh: v = 'pto'   # worked anyway (a set, or Messi flagged a call): judged as usual
+        elif pto and not worked: v = 'pto'
         elif ph or bh or not hand_ok: v = 'no'
         elif idle: v = 'none'
         elif not fl['price']['checked'] or not fl['booking']['checked']: v = 'unchecked'
