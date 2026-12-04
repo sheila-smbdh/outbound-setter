@@ -37,6 +37,7 @@ Owner: Sheila Xu. Set up Sep 29, 2026. Round two starts Wed, Sep 30. Scorecard v
   - Bali: 9am-5pm PT (12pm-8pm ET). He gave 7am-5pm PT, which is 10 hours, so the 8 come from when he actually dials: Sep 28 to Oct 21, 89% of his calls were in 9am-5pm PT.
   - Jose: 10:30am-6:30pm ET. He gave no hours; 91% of his calls Sep 28 to Oct 21 were in this window.
   - Jordan: 9am-5pm MT (11am-7pm ET) through Oct 31: 9am-4:30pm MT plus his extra hour, capped at 8. From Nov 1 he works Central time: 9am-5pm CT (10am-6pm ET).
+  - Nick (Incomplete Typeform card, from Dec 4, 2026): 9am-5pm CT (10am-6pm ET); he is in Chicago (Sheila, Dec 4, 2026).
   - Records before Oct 22 have no `work_hours` and were counted over 9am to 9pm ET. With no setter selected (`use_setter` not called) the old 9am to 9pm ET window still applies.
   - The sign-ups-by-hour chart on the cover still spans 9am to 9pm ET.
 - **Average wait, leads dialed, time on the phone (Sheila, Nov 3, 2026):**

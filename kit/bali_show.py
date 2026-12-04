@@ -53,10 +53,10 @@ SETTERS = dict(
                           (dt.date(2026, 11, 1), 'America/Chicago', '09:00', '17:00', 'CT')]),
     # Dec 4, 2026 (Sheila): Nick Lomahan, new inbound setter, will also dial Incomplete Typeform leads. Not in Close yet:
     # user stays None until resolve_users() finds him by email (no card while he isn't in Close). Same rules as jose_it.
-    # Work hours not given yet: 9am-5pm ET until Sheila says otherwise.
+    # Work hours 9am-5pm CT: Nick is in Chicago (Sheila, Dec 4, 2026).
     nick_it=dict(name='Nick', speed_min=20, user=None, email='nicholas@smbdealhunter.xyz', full='Nick Lomahan',
                  since=dt.date(2026, 12, 4), ab_only=True,
-                 hours=[(dt.date(2026, 12, 4), 'America/New_York', '09:00', '17:00', 'ET')]))
+                 hours=[(dt.date(2026, 12, 4), 'America/Chicago', '09:00', '17:00', 'CT')]))
 SETTER = dict(key='bali', **SETTERS['bali'])
 
 
