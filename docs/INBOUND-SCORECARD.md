@@ -48,7 +48,7 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 
 Dave (Sheila, Dec 2, 2026): from the Dec 1, 2026 card on, Dave gets no inbound card and no day-off line in #setter-sync. The routine still runs `run_inbound.py` for him and saves his days to Supabase, so his history continues; it does not render or post his card. Jay and Sheila agreed this Dec 1, 2026.
 
-Jose's and Jordan's outbound cards go to Sheila's own DM (`D0BLE68V517`), not the outbound channel (Sheila, Dec 2, 2026, from the Dec 3 run; Jordan's card starts that day). A setter with no Incomplete Typeform dials on the day: no card; the routine sends Sheila one plain line in that DM instead, "No Incomplete Typeform outbound dials were made by Jordan on Tuesday, Nov 24." (Nov 25 to Dec 2, 2026 this went to C0C9VANP6QN tagging Jose, Jay and Sheila.) When Jose or Jordan took the day off, their day-off line goes to that DM instead. Nothing goes to C0C9VANP6QN.
+Jose's and Jordan's outbound cards go to Sheila's own DM (`D0BLE68V517`; from Dec 8, 2026, Sheila, they come from Augustus in Augustus's DM with her, `D0BR6QP5WKF`, see `docs/AUGUSTUS.md`), not the outbound channel (Sheila, Dec 2, 2026, from the Dec 3 run; Jordan's card starts that day). A setter with no Incomplete Typeform dials on the day: no card; the routine sends Sheila one plain line in that DM instead, "No Incomplete Typeform outbound dials were made by Jordan on Tuesday, Nov 24." (Nov 25 to Dec 2, 2026 this went to C0C9VANP6QN tagging Jose, Jay and Sheila.) When Jose or Jordan took the day off, their day-off line goes to that DM instead. Nothing goes to C0C9VANP6QN.
 
 ## Top tiles (inbound cards)
 

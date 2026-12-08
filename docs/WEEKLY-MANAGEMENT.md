@@ -1,6 +1,6 @@
 # Weekly and monthly setter reviews (Sheila, Dec 2, 2026)
 
-Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) as one top-level line with image replies in its thread: the setter card, then the Incomplete Typeform outbound funnel card (Sheila, Dec 2, 2026; see "Incomplete Typeform funnel card" below), and on the weekly thread only a third card, the Call Confirmation Specialist's week (Sheila, Dec 3, 2026; see "Call confirmation card" below):
+Management views of the inbound setters (Jose, Jordan, Dave), posted to #setter-leadership (`C0CD6QC3F08`) by Augustus (Sheila, Dec 8, 2026; `docs/AUGUSTUS.md`) as one top-level line with image replies in its thread: the setter card, then the Incomplete Typeform outbound funnel card (Sheila, Dec 2, 2026; see "Incomplete Typeform funnel card" below), and on the weekly thread only a third card, the Call Confirmation Specialist's week (Sheila, Dec 3, 2026; see "Call confirmation card" below):
 
 | Card | When | Line | Covers | Compared with | Routine |
 |---|---|---|---|---|---|
