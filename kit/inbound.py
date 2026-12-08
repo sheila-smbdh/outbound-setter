@@ -35,8 +35,10 @@ IN_SETTERS = dict(
     # Nick Lomahan, new inbound setter: not in Close yet, so user stays None until resolve_users() (bali_show.py) finds
     # him by email. No card and nothing saved until his first activity in Close (gate 'first': his first dial, text, or
     # call on his calendar); from that day he is a regular setter (No calls, Day off, every weekday).
+    # Dec 8, 2026 (Sheila): Nick takes setter calls from Dec 8, so his card starts that day (start) even if Close shows
+    # no activity for him yet; an earlier first activity would still start it sooner.
     nick=dict(name='Nick', user=None, email='nicholas@smbdealhunter.xyz', full='Nick Lomahan', draw=False, outbound=False,
-              gate='first', slack='U0CPCJGN22G', aliases=('nick lomahan', 'nicholas lomahan', 'nicholas'), messi=False),
+              gate='first', start=dt.date(2026, 12, 8), slack='U0CPCJGN22G', aliases=('nick lomahan', 'nicholas lomahan', 'nicholas'), messi=False),
     # Justin Wood, new closer, sets for a week or two in training. Only calls booked on the two setter links count
     # (events: the Calendly event name Close keeps in the meeting note); his closer calls (Discovery Call links) never do.
     # Gate 'daily': a card and Supabase rows only for days he has setter activity (a setter-link call that day, a set,
@@ -406,6 +408,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
     if cfg.get('gate'):   # Dec 4, 2026 (Sheila): Nick and Justin start with their first activity in Close
         if not U: return _inactive(D, key, 'not in Close yet')
         f = first_activity(key)
+        if cfg.get('start'): f = min(f or cfg['start'], cfg['start'])   # Dec 8, 2026: a fixed start date (Nick)
         if not f or f > D: return _inactive(D, key, 'no setter activity in Close yet')
         FROM = max(IN_FROM, f)
     res = dict(key=key, name=cfg['name'], date=D.isoformat(), draw=cfg['draw'], active=True)

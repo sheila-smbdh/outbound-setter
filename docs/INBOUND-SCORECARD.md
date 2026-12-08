@@ -30,9 +30,9 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | | Nick Lomahan | Justin Wood |
 |---|---|---|
 | Role | New inbound setter; will also dial Incomplete Typeform leads | New closer, setting for a week or two in training |
-| Close user | Not in Close yet (Dec 4): found by email `nicholas@smbdealhunter.xyz` on each run | `user_iZ0tRsvyofbEwrVF0eFOW3fmFAgGNry2FNfiysFTpYN`, also added to `CLOSERS` |
+| Close user | Found by email `nicholas@smbdealhunter.xyz` on each run (in Close as `user_oAXiAyg09zMvZ2LlFnEHTjblVkHtIxEnEet2zmjI9xc` by Dec 8) | `user_iZ0tRsvyofbEwrVF0eFOW3fmFAgGNry2FNfiysFTpYN`, also added to `CLOSERS` |
 | Slack (time off) | `U0CPCJGN22G` | `U0CMMQMSQMR` |
-| Card starts | His first activity in Close (a call on his calendar, a dial or a text), from Nov 29, 2026 | His first call on a setter link |
+| Card starts | Dec 8, 2026, the day he started taking setter calls (Sheila, Dec 8, 2026; `start` in `IN_SETTERS`), so the Dec 9 run posts his first card; an earlier first activity in Close would start it sooner | His first call on a setter link |
 | After that | A regular setter: a card every weekday ("No calls", "Day off" as for Jose and Jordan) | A card only on days with setter activity: a setter-link call that day, a set made, or a handoff step due. Other days are not judged, not saved and show "-" in the week. When he only takes closer calls his card stops on its own |
 | What counts | Every meeting on his calendar, like Jose and Jordan | Only meetings booked on the two setter links (below) |
 | Incomplete Typeform | `nick_it` card to Sheila's DM once he dials those leads; no-dials line only once leads are assigned to him; in the funnel card once he has leads | None |
