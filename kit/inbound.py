@@ -3,7 +3,8 @@
 # Entry point: run_inbound(D, key, flags_dir) -> dict for inbound_build.py.
 #
 # An inbound set (Sheila, Nov 20, 2026): the lead booked the setter's intro call (a meeting on the setter's own calendar),
-# joined the Zoom (Close's Zoom integration shows someone besides the setter in the room, _zoom() in bali_cover.py), and
+# joined the Zoom (Close's Zoom integration shows someone besides the setter in the room, _zoom() in bali_cover.py, or a
+# recorded session Close's data missed, _in_zoom(), Dec 9, 2026), and
 # a closer meeting was booked within 24 hours after that Zoom started (or later, when the setter sent the lead a text or
 # email of their own after the Zoom and within 14 days before the booking). Not an inbound set: a lead on the setter's
 # Incomplete Typeform list (an outbound set, on their outbound card; Jose from Nov 20, Jordan from Dec 3, 2026, Sheila), or a lead who already had a closer meeting with the
@@ -221,7 +222,7 @@ def inbound_sets(D, U, start, it_leads):
     joined = collections.defaultdict(list)          # lead -> [(zoom start, intro meeting created)]
     for y in intro:
         if y.get('user_id') != U or not y.get('lead_id') or _dead_meeting(y) or not _setter_mtg(y): continue
-        z = _zoom(y)
+        z = _in_zoom(y)
         if z and z[2] and z[0] < b: joined[y['lead_id']].append((z[0], pt(y['date_created'])))
     out = []
     for l, zs in joined.items():
@@ -265,7 +266,7 @@ def inbound_sets(D, U, start, it_leads):
     for l, its in booked.items():
         lm = _q(get_all, '/activity/meeting/', {'lead_id': l})
         for y in lm: y['_t'] = pt(y['date_created'])
-        if any(y.get('user_id') == U and _setter_mtg(y) and _zoom(y) and _zoom(y)[2] for y in lm): continue
+        if any(y.get('user_id') == U and _setter_mtg(y) and (z := _in_zoom(y)) and z[2] for y in lm): continue
         cl = sorted([x for x in lm if x.get('user_id') in CLOSERS and x.get('user_id') != U and not _dead_meeting(x)
                      and day_bounds(start)[0] <= x['_t'] < b and x['_t'] > min(its)], key=lambda x: x['_t'])
         if not cl: continue
@@ -291,7 +292,7 @@ def inbound_sets(D, U, start, it_leads):
 #     text or email from the lead asking to move it (RESCHED_RE). A cancel is the call canceled with nothing rebooked,
 #     or a message saying they can't make it or want to cancel (CANCEL_RE). Close has no cancel time, so a canceled
 #     call's last update (date_updated) stands for it.
-#   Live: the lead joined the Zoom (_zoom). A live call always counts as scheduled.
+#   Live: the lead joined the Zoom (_in_zoom). A live call always counts as scheduled.
 RESCHED_GAP = dt.timedelta(minutes=30)
 RESCHED_RE = re.compile(r"resched|re-sched|another (day|time)|different (day|time)|other (day|time)|later (date|time)|"
                         r"\bmove (it|the call|our call|the meeting|our meeting|to)\b|\bpush (it|the call|our call|back|to)\b|"
@@ -322,6 +323,39 @@ def corrections(key):
     return []
 
 
+# Dec 9, 2026 (Sheila): when Close's Zoom data misses the real call. Close keeps one Zoom session per meeting, with who
+# joined it. When the setter opens the room, leaves, and opens it again, Close can keep only the first, empty session and
+# never pick up the second (Faizan Hashmani, Nick, Dec 8: a 17-second session with Nick alone in Close; the real call,
+# 4:58 to 5:23pm ET, only in the Zoom recordings). _in_zoom() is _zoom() for the inbound cards, with two additions:
+#   1. Recording: the lead counts as having joined when the meeting's Zoom recordings hold a session of REC_MIN or more
+#      that starts between 15 minutes before the call's start and its scheduled end, and that Close's attendee list
+#      doesn't cover (a different session). A session Close does describe, with only the setter in it, stays a no-show.
+#   2. An approved correction (what "call", field "live", value true) for the lead on the call's day: the call is live
+#      for the sets and intro calls too, not only the blue tiles.
+REC_MIN = dt.timedelta(minutes=5)
+
+
+def _in_zoom(x):
+    z = _zoom(x)
+    if (z and z[2]) or not x.get('starts_at'): return z
+    s0 = pt(x['starts_at']); e0 = s0 + dt.timedelta(seconds=x.get('duration') or 900)
+    for c in CORR:
+        if c.get('what') == 'call' and c.get('field') == 'live' and c.get('value') and c.get('lead_id') == x.get('lead_id') \
+                and c.get('day') == etd(s0).isoformat():
+            return s0, e0, ['(approved correction)']
+    segs = set()
+    for i in x.get('integrations') or []:
+        if (i or {}).get('integration_name') != 'zoom': continue
+        for art in i.get('artifacts') or []:
+            ad = (art or {}).get('artifact_data') or {}
+            if ad.get('starts_at') and ad.get('ends_at'): segs.add((pt(ad['starts_at']), pt(ad['ends_at'])))
+    for a, b in sorted(segs):
+        if b - a < REC_MIN or not (s0 - dt.timedelta(minutes=15) <= a <= e0): continue
+        if z and a < z[1] and z[0] < b: continue     # Close describes this session: its attendee list stands
+        return a, b, ['(Zoom recording; Close has no attendee list)']
+    return z
+
+
 def setter_meetings(D, U, back=90):
     """Every meeting on the setter's own calendar created in the `back` days up to the end of D (with a lead and a start)."""
     a, b = day_bounds(D)
@@ -341,7 +375,7 @@ def call_counts(D, U, ms=None):
     rows = []
     for l, xs in byl.items():
         name = (xs[0].get('title') or '').replace('Canceled:', '').split(' and ')[0].strip()
-        live = any((z := _zoom(x)) and z[2] for x in xs)
+        live = any((z := _in_zoom(x)) and z[2] for x in xs)
         alive = [x for x in xs if not _dead_meeting(x)]
         start = min(pt(x['starts_at']) for x in (alive or xs))
         why = None
@@ -455,7 +489,7 @@ def run_inbound(D, key, flags_dir=None, now=None):
     for y in get_all('/activity/meeting/', {'user_id': U, 'date_created__gte': (day_bounds(mon)[0] - dt.timedelta(days=IN_LOOK)).astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
                                              'date_created__lt': b.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')}):
         if y.get('user_id') != U or _dead_meeting(y) or not _setter_mtg(y): continue
-        z = _zoom(y)
+        z = _in_zoom(y)
         if z and z[2] and day_bounds(mon)[0] <= z[0] < b: zoom_by_day[etd(z[0])].append(z)
     # each weekday Mon..D: sets, handoff steps due, price and booking flags, verdict.
     # Nov 27, 2026 (Sheila): a day the setter took off (#sales-time-off) is "pto": no card, "-" in the week, "Day off" in

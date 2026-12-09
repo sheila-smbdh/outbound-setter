@@ -94,5 +94,17 @@
   "reason": "Viraj was a clear disqualified prospect; Jose mentioned a price range only to deter him from going further, which Jay accepted",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796301919191209?thread_ts=1796300496.446729&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 3, 2026)"
+ },
+ {
+  "setter": "nick",
+  "day": "2026-12-08",
+  "lead_id": "lead_QNxvECKNQ0psEmEr4jfgonC6uwqWhY5dtKTusO6czNq",
+  "lead": "Faizan Hashmani",
+  "what": "call",
+  "field": "live",
+  "value": true,
+  "reason": "Live Zoom 4:58 to 5:23pm ET (Zoom recordings); Close's Zoom data kept only Nick's first 17-second session alone, so the call and the set (Harry Whyte, booked 5:22pm) were missed",
+  "thread": "",
+  "approved_by": "Sheila Xu (Dec 9, 2026, in a Claude session)"
  }
 ]
