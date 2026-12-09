@@ -1,6 +1,6 @@
 # Record a decision on one lead (a judgment call a counting rule can't make by itself) so every later build uses it.
 # Decisions go to W/saved_decisions_zz_new.json, which build.py reads like the saved pages, and which the run upserts
-# to setter-data public.setter_funnel_decisions (decision_id is the key, so a newer decision replaces an older one).
+# to SMB Lab lab.setter_funnel_decisions (decision_id is the key, so a newer decision replaces an older one).
 #
 #   python3 decide.py <W> <type> <funnel|both> <lead_id> <decision> "<evidence>" "<decided_by>" [--open]
 #

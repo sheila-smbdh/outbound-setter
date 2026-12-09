@@ -11,7 +11,11 @@ EVENT_NAME = {'intro': INTRO_EVENT, 'welcome': WELCOME_EVENT}
 # Calendly event types: Intro = emorg_intro, Welcome = wb_intro
 EVENT_TYPE = {'702861d4': 'intro', 'f6f67cd4': 'welcome'}
 CAL_ORG = 'https://api.calendly.com/organizations/a2c22cc2-7dde-4e50-bb22-4d5fc629e421'
-SETTER_DATA = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
+# The study's own tables live in SMB Lab (call-reviewer schema lab), Sheila, Dec 9, 2026. Reads go through the read-only
+# query endpoint below; writes go through the SMB Lab connector (smb_lab_sql, as sheila_builder), never curl.
+LAB_TABLES = {'bookings': ('lab.setter_funnel_bookings', 'booking_uri'),
+              'leads': ('lab.setter_funnel_leads', 'funnel, lead_id'),
+              'decisions': ('lab.setter_funnel_decisions', 'decision_id')}
 CALL_REVIEWER_SQL = 'https://api.supabase.com/v1/projects/rcpzrxuhzacakrlglxuv/database/query/read-only'
 
 # Reason groups for held-but-not-set leads (Sheila, Dec 8, 2026; timing and spouse split on Dec 9)

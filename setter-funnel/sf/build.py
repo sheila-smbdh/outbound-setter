@@ -1,6 +1,6 @@
 # Step 3: build every lead in the study (Aug 1, 2026 to the end of the month pulled) from the saved bookings and the
 # call-reviewer sources, applying the counting rules in setter-funnel/RULES.md and every decision saved in
-# setter-data public.setter_funnel_decisions. No network calls.
+# SMB Lab lab.setter_funnel_decisions. No network calls.
 #
 #   python3 build.py <W> <YYYY-MM>
 #       YYYY-MM is the last cohort month (the month just pulled). Writes:

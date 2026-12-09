@@ -1,9 +1,9 @@
-# Step 4: what the run writes, built from W after build.py. No network calls: it prints the inline curls to run.
+# Step 4: what the run writes, built from W after build.py. No network calls.
 #
 #   python3 outputs.py upserts <W>
-#       Writes the setter-data upsert files and prints one curl per file (run from W, one at a time):
-#       up_bookings.json (the month's new bookings), up_decisions.json (decisions made in this run),
-#       up_leads_NN.json (every lead row, 500 a file; rows are keyed on funnel + lead_id, so older months refresh too).
+#       Writes the SMB Lab upsert files (W/up_bookings_NN.sql, up_decisions_NN.sql, up_leads_NN.sql), only for rows that
+#       are new or changed since the saved copy (a lead row changes when a later closer call, offer or sale lands).
+#       Run each file with the SMB Lab connector, smb_lab_sql, sql = the file's exact contents, one call per file.
 #   python3 outputs.py page <W> <YYYY-MM> <SALES_THROUGH YYYY-MM-DD>
 #       Writes the artifact files (sources.csv, flags.csv) and the Slack texts: dm_open.txt (Sheila's review list)
 #       and leadership.txt (the #setter-leadership post). Prints JSON with the page's text changes to make.
@@ -16,28 +16,81 @@ ART_URL = 'https://claude.ai/artifact/CKdSMPPn7jMYyDVvCAry3w'
 MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 
-def post(table, fn, conflict):
-    return (f'curl -s -X POST "{SETTER_DATA}/{table}?on_conflict={conflict}" -H "Content-Type: application/json" '
-            f'-H "Prefer: resolution=merge-duplicates,return=minimal" --data-binary @{fn} -w "%{{http_code}}\\n"')
+COLS = {
+    'bookings': ['booking_uri', 'funnel', 'lead_id', 'merged_from', 'lead_name', 'host', 'status', 'start_time', 'booked_at',
+                 'canceled_by', 'canceled_at', 'google_event_id', 'close_meeting_status', 'pulled_on'],
+    'decisions': ['decision_id', 'lead_id', 'funnel', 'lead_name', 'decision_type', 'decision', 'evidence', 'decided_by',
+                  'decided_on', 'status'],
+    'leads': ['funnel', 'lead_id', 'lead_name', 'setter_call_date', 'bookings', 'canceled_bookings', 'only_canceled', 'setter_host',
+              'held', 'setter', 'setter_outcome', 'lead_quality', 'no_setter_form', 'is_set', 'closer_booked', 'set_how',
+              'closer_scheduled', 'closer_held', 'closer', 'closer_call_date', 'offer', 'offer_source', 'sale_date', 'cash',
+              'contract', 'days_setter_to_sale', 'days_closer_to_sale', 'no_set_reason', 'setter_note',
+              'removed_direct_to_closer', 'pulled_on'],
+}
+MAX_SQL = 60000     # bytes of SQL per smb_lab_sql call
+
+
+def lit(v):
+    if v is None or v == '': return 'NULL'
+    if isinstance(v, bool): return 'true' if v else 'false'
+    if isinstance(v, (int, float)): return repr(float(v)) if isinstance(v, float) else str(v)
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def norm(v):
+    """Compare a saved value (as the read-only endpoint returns it) with a built one."""
+    if v is None or v == '': return None
+    if isinstance(v, bool): return v
+    try: return round(float(v), 4)
+    except (TypeError, ValueError): pass
+    s = str(v)
+    return s[:10] if len(s) >= 10 and s[4] == '-' and s[7] == '-' and s[:4].isdigit() else s
+
+
+def sql_files(W, name, rows):
+    table, key = LAB_TABLES[name]
+    cols = COLS[name]; keys = [k.strip() for k in key.split(',')]
+    head = f"insert into {table} ({', '.join(cols)}) values\n"
+    tail = (f"\non conflict ({', '.join(keys)}) do update set "
+            + ', '.join(f'{c} = excluded.{c}' for c in cols if c not in keys) + ';')
+    files, chunk = [], []
+    def flush():
+        if not chunk: return
+        fn = f'up_{name}_{len(files):02d}.sql'
+        with open(os.path.join(W, fn), 'w') as f:
+            f.write(head + ',\n'.join(chunk) + tail + f'\nselect count(*) from {table};\n')
+        files.append(fn); chunk.clear()
+    size = 0
+    for r in rows:
+        v = '(' + ', '.join(lit(r.get(c)) for c in cols) + ')'
+        if size + len(v) > MAX_SQL: flush(); size = 0
+        chunk.append(v); size += len(v) + 2
+    flush()
+    return files
 
 
 def upserts(W):
+    """Only what is new or changed since the saved copy, so each month writes as little as possible."""
     P = lambda n: os.path.join(W, n)
     rows = load(P('leads_rows.json'))
     name = {r['lead_id']: r['lead_name'] for r in rows}
-    cmds = []
-    nb = load(P('new_bookings.json'), [])
-    if nb:
-        dump([dict(b, lead_name=name.get(b['lead_id'])) for b in nb], P('up_bookings.json'))
-        cmds.append(post('setter_funnel_bookings', 'up_bookings.json', 'booking_uri'))
-    nd = load(P('saved_decisions_zz_new.json'), [])
-    if nd:
-        dump([dict(d, lead_name=d.get('lead_name') or name.get(d['lead_id']) or name.get(d['decision'])) for d in nd], P('up_decisions.json'))
-        cmds.append(post('setter_funnel_decisions', 'up_decisions.json', 'decision_id'))
-    for i in range(0, len(rows), 500):
-        fn = f'up_leads_{i // 500:02d}.json'
-        dump(rows[i:i + 500], P(fn)); cmds.append(post('setter_funnel_leads', fn, 'funnel,lead_id'))
-    print('\n'.join(cmds))
+    out = {}
+    saved_b = {b['booking_uri'] for b in pages(W, 'bookings')}
+    nb = [dict(b, lead_name=name.get(b['lead_id'])) for b in load(P('new_bookings.json'), []) if b['booking_uri'] not in saved_b]
+    out['bookings'] = sql_files(W, 'bookings', nb)
+    saved_d = {d['decision_id']: d for d in pages(W, 'decisions') if not d.get('_new')}
+    nd = []
+    for d in load(P('saved_decisions_zz_new.json'), []):
+        d = dict(d, lead_name=d.get('lead_name') or name.get(d['lead_id']) or name.get(d['decision']))
+        o = saved_d.get(d['decision_id'])
+        if not o or any(norm(o.get(c)) != norm(d.get(c)) for c in COLS['decisions'] if c != 'lead_name'): nd.append(d)
+    out['decisions'] = sql_files(W, 'decisions', nd)
+    saved_l = {(r['funnel'], r['lead_id']): r for r in pages(W, 'leads')}
+    changed = [r for r in rows if (r['funnel'], r['lead_id']) not in saved_l or
+               any(norm(saved_l[(r['funnel'], r['lead_id'])].get(c)) != norm(r.get(c)) for c in COLS['leads'] if c != 'pulled_on')]
+    out['leads'] = sql_files(W, 'leads', changed)
+    print(json.dumps(dict(new_bookings=len(nb), new_or_changed_decisions=len(nd), new_or_changed_leads=len(changed),
+                          unchanged_leads=len(rows) - len(changed), files=out), indent=1))
 
 
 def pct(a, b): return f'{round(100 * a / b)}%' if b else 'n/a'

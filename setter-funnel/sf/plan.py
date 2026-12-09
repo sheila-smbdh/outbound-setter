@@ -1,6 +1,7 @@
 # Step 2 of a monthly pull: the reads the build needs. Prints inline curl commands; run each from W exactly as printed.
 #
-#   python3 plan.py saved <W>     setter-data GETs: every booking, lead and decision saved so far (paged, 1000 rows a page)
+#   python3 plan.py saved <W>     every booking, lead and decision saved so far in lab.setter_funnel_* (read-only query
+#                                 endpoint, 1000 rows a page)
 #   python3 plan.py sources <W>   after `saved` (and W/new_bookings.json, if a new month was pulled): writes the
 #                                 call-reviewer query files for every lead in the study (EOD calls, 004 sales,
 #                                 001 setter forms, lead names), in chunks, and prints their curls
@@ -22,10 +23,11 @@ SINCE = (START.replace(day=1) - __import__('datetime').timedelta(days=7)).isofor
 
 
 def saved(W):
-    for t, order in (('setter_funnel_bookings', 'booking_uri'), ('setter_funnel_leads', 'funnel,lead_id'),
-                     ('setter_funnel_decisions', 'decision_id')):
+    for name, (table, key) in LAB_TABLES.items():
         for p in range(PAGES):
-            print(f'curl -s "{SETTER_DATA}/{t}?select=*&order={order}&limit=1000&offset={p * 1000}" -o saved_{t[14:]}_{p:02d}.json')
+            fn = f'q_saved_{name}_{p:02d}.json'
+            dump({'query': f'select * from {table} order by {key} limit 1000 offset {p * 1000}'}, os.path.join(W, fn))
+            print(f'curl -s -X POST "{CALL_REVIEWER_SQL}" -H "Content-Type: application/json" -d @{fn} -o saved_{name}_{p:02d}.json')
 
 
 def pages(W, name):

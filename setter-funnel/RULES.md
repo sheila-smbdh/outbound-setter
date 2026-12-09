@@ -1,6 +1,6 @@
 # Intro vs Welcome setter funnel: counting and review rules
 
-Agreed with Sheila on Dec 8, 2026, while building the Aug–Oct 2026 study. Every monthly pull applies all of them. The code in `sf/` follows these rules; per-lead calls a rule can't make by itself are saved as decisions in setter-data (`public.setter_funnel_decisions`) and reused by every later build. This repo is public: no lead names, notes or cash in it.
+Agreed with Sheila on Dec 8, 2026, while building the Aug–Oct 2026 study. Every monthly pull applies all of them. The code in `sf/` follows these rules; per-lead calls a rule can't make by itself are saved as decisions in SMB Lab (`lab.setter_funnel_decisions`) and reused by every later build. This repo is public: no lead names, notes or cash in it.
 
 ## How to handle review
 
@@ -62,5 +62,5 @@ Agreed with Sheila on Dec 8, 2026, while building the Aug–Oct 2026 study. Ever
 
 ## Where the data goes
 
-- setter-data (suoblmuvrmyfmuvlhqce): `public.setter_funnel_bookings` (one row per Calendly booking), `setter_funnel_leads` (one row per lead per funnel, refreshed every month so older months pick up later closer calls and sales), `setter_funnel_decisions` (every per-lead call, with evidence and who made it).
+- SMB Lab (call-reviewer project, schema `lab`; Sheila, Dec 9, 2026): `lab.setter_funnel_bookings` (one row per Calendly booking), `setter_funnel_leads` (one row per lead per funnel, refreshed every month so older months pick up later closer calls and sales), `setter_funnel_decisions` (every per-lead call, with evidence and who made it).
 - The claude.ai dashboard "Intro vs Welcome setter funnel" (artifact `5bae5e47-6ade-46dc-aa5f-ceb911518ee2`): datasets `leads`, `sources`, `flags`, `cash_check`.
