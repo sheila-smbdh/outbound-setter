@@ -15,6 +15,9 @@
 #       An email that is on no Close lead: find the lead by hand in Close (search by the invitee's name, inline curl GET)
 #       and add it to W/manual_leads.json as {"<first 8>": "<lead_id>"}. A merged lead that has no surviving lead
 #       (or one already settled by a merged_lead decision): {"<first 8>": "keep"}.
+#       check_in_close: lead ids that close_raw doesn't have as live leads (its lead snapshot can lag days behind).
+#       GET each from the Close API first (inline curl GET /lead/<id>/?_fields=id); put the ids that exist in
+#       W/alive_close.json as a list and run match again. Only ids Close answers 404 for are merged leads.
 #
 # Merged Close leads (rules): a matched lead_id that no longer exists in Close is followed to the surviving lead by the
 # invitee email; the old id goes in merged_from. For duplicate leads with the same email, the one with activity wins
@@ -67,6 +70,8 @@ def match(ym, W):
     inv = load(P('invitees.json'), {})
     emails = load(P('email_leads.json'), [])
     alive = load(P('alive.json'), None)
+    checked = load(P('alive_close.json'), None)
+    in_close = set(checked or [])   # lead ids confirmed live by a Close API GET (close_raw can lag)
     manual = load(P('manual_leads.json'), {})   # {"<first 8 of the event uuid>": "<lead_id>" or "keep"}, found by hand in Close
     byg = {t['g']: t for t in tm if t.get('g')}
     k = lambda n, h, s: (n, h, str(s)[:16].replace(' ', 'T'))
@@ -108,7 +113,7 @@ def match(ym, W):
     queries.append('q_alive.json -> alive.json')
     dead = []
     if alive is not None:
-        live = {r['lead_id'] for r in alive}
+        live = {r['lead_id'] for r in alive} | in_close
         for b in out:
             key8 = b['uri'].split('/')[-1][:8]
             if b['lead_id'] not in live and (manual.get(key8) == 'keep' or manual.get(key8) == b['lead_id']): continue
@@ -122,6 +127,7 @@ def match(ym, W):
                 else:
                     dead.append(dict(uri=b['uri'], key=b['uri'].split('/')[-1][:8], lead_id=b['lead_id'], have_email=bool(em)))
     done = not need_email and alive is not None and not dead
+    check = sorted({d['lead_id'] for d in dead}) if checked is None else []
     if done:
         today = dt.date.today().isoformat()
         rows = [dict(booking_uri=b['uri'], funnel=b['funnel'], lead_id=b['lead_id'], merged_from=b['merged_from'],
@@ -130,7 +136,7 @@ def match(ym, W):
                      close_meeting_status=b['close_status'], pulled_on=today) for b in out]
         dump(rows, P('new_bookings.json'))
     print(json.dumps(dict(done=done, matched=len(out), events=len(se), need_invitee_email=need_email,
-                          merged_lead_needs_email=dead, run_from_W=[
+                          check_in_close=check, merged_lead_needs_email=dead if checked is not None else [], run_from_W=[
                               f'curl -s -X POST "{CALL_REVIEWER_SQL}" -H "Content-Type: application/json" -d @{q.split(" ")[0]} -o {q.split(" ")[-1]}'
                               for q in queries]), indent=1))
 

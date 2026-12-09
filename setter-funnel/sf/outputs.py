@@ -7,7 +7,7 @@
 #   python3 outputs.py page <W> <YYYY-MM> <SALES_THROUGH YYYY-MM-DD>
 #       Writes the artifact files (sources.csv, flags.csv) and the Slack texts: dm_open.txt (Sheila's review list)
 #       and leadership.txt (the #setter-leadership post). Prints JSON with the page's text changes to make.
-import sys, os, json, csv, datetime as dt
+import sys, os, json, csv, glob, datetime as dt
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
 from plan import pages
@@ -78,7 +78,9 @@ def upserts(W):
     saved_b = {b['booking_uri'] for b in pages(W, 'bookings')}
     nb = [dict(b, lead_name=name.get(b['lead_id'])) for b in load(P('new_bookings.json'), []) if b['booking_uri'] not in saved_b]
     out['bookings'] = sql_files(W, 'bookings', nb)
-    saved_d = {d['decision_id']: d for d in pages(W, 'decisions') if not d.get('_new')}
+    # saved_decisions_zz_new.json matches the saved_decisions_* glob: leave it out, or new decisions look saved already
+    saved_d = {d['decision_id']: d for f in sorted(glob.glob(P('saved_decisions_*.json'))) if not f.endswith('_zz_new.json')
+               for d in load(f, [])}
     nd = []
     for d in load(P('saved_decisions_zz_new.json'), []):
         d = dict(d, lead_name=d.get('lead_name') or name.get(d['lead_id']) or name.get(d['decision']))
