@@ -82,6 +82,8 @@ Same rules as the outbound card's sets (`_bookings` in `kit/bali_metrics.py`), p
 
 If 1 to 3 hold but the note or the email is missing, it still counts as the setter's set, and the missing step shows as a red miss (Sheila, Nov 20).
 
+**One set per person (Sheila, Dec 9, 2026).** Like one call per person: two lead records for the same person can each hold a copy of the setter's call and the closer booking (Anthony Contreras, Jose, Dec 2). Sets with the same lead name and the same closer-call start count once; the other lead ids go in `dupes`.
+
 Not an inbound set: a lead on the setter's Incomplete Typeform list (an outbound set, on their outbound card; Jose from Nov 20, 2026, Jordan from the Dec 3, 2026 run, Sheila, Dec 2, 2026), or a lead who already had a call with the same closer before the intro call (a reschedule). One set per lead.
 
 **Dec 2, 2026 (Sheila): canceled sets count.** A set whose closer meeting was canceled afterwards stays a set, so the cards show the total. It is tagged canceled when the closer meeting was canceled and the lead has no other closer meeting still on (never showed to a closer call); a rebooked closer call is not a cancel. A canceled set owes the handoff email and closer note on the set day, and no reminder texts. Each day's canceled count is `sets_canceled` in the card JSON and Supabase. Until Dec 2 a canceled closer meeting was not a set (Drew Davis, Jose, Nov 19, was dropped that way). Effect when it went in: November has 6 canceled sets (Jose 3, Jordan 1, Dave 2) out of 50; Jose's and Jordan's had the email and note done, so no verdict changed; Dave's Justin Lippold (Nov 30) shows the email and note missed.

@@ -279,6 +279,15 @@ def inbound_sets(D, U, start, it_leads):
                 phone.append(dict(lead_id=l, name=(x.get('title') or '').split(' and ')[0].strip() or l, set_t=x['_t'],
                                   closer=x.get('user_name') or '', call_t=max(ct)))
                 break
+    # Dec 9, 2026 (Sheila): one set per person, like one call per person (Dec 2). Two lead records for the same person can
+    # each hold a copy of the setter's call and the closer booking (Anthony Contreras, Jose, Dec 2): same lead name and
+    # same closer-call start is one set; the other lead ids go in 'dupes'.
+    one = {}
+    for s in sorted(out, key=lambda s: s['set_t']):
+        k = (' '.join((s['name'] or '').lower().split()), s['meeting'].get('starts_at'))
+        if k in one: one[k].setdefault('dupes', []).append(s['lead_id'])
+        else: one[k] = s
+    out = list(one.values())
     return sorted(out, key=lambda s: s['set_t']), sorted(phone, key=lambda s: s['set_t'])
 
 
@@ -474,6 +483,11 @@ def run_inbound(D, key, flags_dir=None, now=None):
         r = lead_show(s['lead_id'], s['set_t'], D, now)
         HANDOFF_MIN = max(60, int((day_bounds(etd(s['set_t']))[1] - s['set_t']).total_seconds() // 60))
         st = lead_steps(s['lead_id'], s['name'], s['set_t'], r['meetings'], D, r.get('showed_at'))
+        for dl in s.get('dupes') or []:   # one set per person (Dec 9, 2026): a step done on any copy of the lead counts
+            r2 = lead_show(dl, s['set_t'], D, now)
+            done2 = {(y['step'], y['due']) for y in lead_steps(dl, s['name'], s['set_t'], r2['meetings'], D, r2.get('showed_at')) if y.get('done')}
+            for y in st:
+                if (y['step'], y['due']) in done2: y['done'] = True
         for c in CORR:   # approved corrections to a handoff step
             if c.get('what') == 'step' and c.get('lead_id') == s['lead_id']:
                 for y in st:
