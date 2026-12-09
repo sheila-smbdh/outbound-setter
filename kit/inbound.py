@@ -348,10 +348,6 @@ def _in_zoom(x):
     z = _zoom(x)
     if (z and z[2]) or not x.get('starts_at'): return z
     s0 = pt(x['starts_at']); e0 = s0 + dt.timedelta(seconds=x.get('duration') or 900)
-    for c in CORR:
-        if c.get('what') == 'call' and c.get('field') == 'live' and c.get('value') and c.get('lead_id') == x.get('lead_id') \
-                and c.get('day') == etd(s0).isoformat():
-            return s0, e0, ['(approved correction)']
     segs = set()
     for i in x.get('integrations') or []:
         if (i or {}).get('integration_name') != 'zoom': continue
@@ -362,6 +358,10 @@ def _in_zoom(x):
         if b - a < REC_MIN or not (s0 - dt.timedelta(minutes=15) <= a <= e0): continue
         if z and a < z[1] and z[0] < b: continue     # Close describes this session: its attendee list stands
         return a, b, ['(Zoom recording; Close has no attendee list)']
+    for c in CORR:
+        if c.get('what') == 'call' and c.get('field') == 'live' and c.get('value') and c.get('lead_id') == x.get('lead_id') \
+                and c.get('day') == etd(s0).isoformat():
+            return s0, e0, ['(approved correction)']
     return z
 
 
@@ -504,7 +504,9 @@ def run_inbound(D, key, flags_dir=None, now=None):
                                              'date_created__lt': b.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')}):
         if y.get('user_id') != U or _dead_meeting(y) or not _setter_mtg(y): continue
         z = _in_zoom(y)
-        if z and z[2] and day_bounds(mon)[0] <= z[0] < b: zoom_by_day[etd(z[0])].append(z)
+        # one Zoom per session (Dec 9, 2026): copies of the same call on two lead records of one person count once
+        if z and z[2] and day_bounds(mon)[0] <= z[0] < b and not any(w[0] == z[0] and w[1] == z[1] for w in zoom_by_day[etd(z[0])]):
+            zoom_by_day[etd(z[0])].append(z)
     # each weekday Mon..D: sets, handoff steps due, price and booking flags, verdict.
     # Nov 27, 2026 (Sheila): a day the setter took off (#sales-time-off) is "pto": no card, "-" in the week, "Day off" in
     # the tracker. A weekday with no intro calls, no sets and no steps due is "none" ("No calls"), not "not compliant".
