@@ -105,15 +105,18 @@ def _inactive(D, key, reason):
 def did_work_in_close(key, d):
     """Dec 4, 2026 (Sheila): a quick check, run only on a day the setter filed off in #sales-time-off, for whether they
     actually worked in Close: any outbound call (Incomplete Typeform dials included), any answered call, or any text
-    they sent by hand (not a sequence). Two small GETs. Inbound voicemails and sequence texts don't count."""
+    they sent by hand (not a sequence). Two small GETs. Inbound voicemails and sequence texts don't count.
+    Dec 10, 2026 (Sheila): only a text actually sent counts (status sent or delivered); drafts, scheduled and outbox
+    texts don't (Jordan, Dec 9: 3 unsent drafts, day off)."""
     U = IN_SETTERS[key].get('user')
     if not U: return False
     a, b = day_bounds(d); q = dict(user_id=U, date_created__gte=a.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
                                    date_created__lt=b.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'))
     for c in get_all('/activity/call/', dict(q, _fields='id,user_id,direction,duration')):
         if c.get('user_id') == U and (c.get('direction') == 'outbound' or (c.get('duration') or 0) > 0): return True
-    for m in get_all('/activity/sms/', dict(q, _fields='id,user_id,direction,sequence_id')):
-        if m.get('user_id') == U and m.get('direction') == 'outbound' and not m.get('sequence_id'): return True
+    for m in get_all('/activity/sms/', dict(q, _fields='id,user_id,direction,sequence_id,status')):
+        if (m.get('user_id') == U and m.get('direction') == 'outbound' and not m.get('sequence_id')
+                and m.get('status') in ('sent', 'delivered')): return True
     return False
 
 
