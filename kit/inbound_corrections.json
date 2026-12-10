@@ -106,5 +106,41 @@
   "reason": "Live Zoom 4:58 to 5:23pm ET (Zoom recordings); Close's Zoom data kept only Nick's first 17-second session alone, so the call and the set (Harry Whyte, booked 5:22pm) were missed",
   "thread": "",
   "approved_by": "Sheila Xu (Dec 9, 2026, in a Claude session)"
+ },
+ {
+  "setter": "jordan",
+  "day": "2026-12-07",
+  "lead_id": "",
+  "lead": "Akash Chaudhari",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Sophisticated lead who already knew the program price from following along for a while, so Jordan saw no sense in hiding it; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796754223126459?thread_ts=1796732947.502689&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 9, 2026)"
+ },
+ {
+  "setter": "jordan",
+  "day": "2026-12-07",
+  "lead_id": "",
+  "lead": "Howard",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Sophisticated lead who already knew the program price from following along for a while, so Jordan saw no sense in hiding it; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796754223126459?thread_ts=1796732947.502689&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 9, 2026)"
+ },
+ {
+  "setter": "jordan",
+  "day": "2026-12-07",
+  "lead_id": "",
+  "lead": "Malcolm Kostuchenko",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Sophisticated lead who already knew the program price from following along for a while, so Jordan saw no sense in hiding it; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796754223126459?thread_ts=1796732947.502689&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 9, 2026)"
  }
 ]
