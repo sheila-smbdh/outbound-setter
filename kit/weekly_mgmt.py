@@ -13,7 +13,7 @@
 import sys, json, datetime as dt, collections, pathlib, re, asyncio, calendar
 
 HERE = pathlib.Path(__file__).parent
-BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
+from lab import read_cmd, load_rows   # Dec 10, 2026 (Sheila): reads lab.inbound_sc_days in call-reviewer
 SETTERS = [('jose', 'Jose'), ('jordan', 'Jordan'), ('dave', 'Dave'), ('nick', 'Nick'), ('justin', 'Justin')]
 # Dec 4, 2026 (Sheila): Nick Lomahan (new inbound setter) and Justin Wood (new closer, setting for a week or two) are
 # in the team totals and get a row, only when they have rows in the period or the one before (Supabase has rows for
@@ -48,9 +48,9 @@ def frame(send, monthly):
 
 def plan(send, monthly):
     f = frame(send, monthly)
-    url = (f"{BASE}/inbound_sc_days?select={COLS}&day=gte.{f['first'].isoformat()}"
-           f"&day=lte.{f['cur'][1].isoformat()}&order=day,setter")
-    print(f'curl -s "{url}" -o days.json')
+    sql = (f"select {COLS} from lab.inbound_sc_days where day >= '{f['first'].isoformat()}' "
+           f"and day <= '{f['cur'][1].isoformat()}' order by day, setter")
+    print(read_cmd(sql, 'days.json', '../wm'))
 
 
 def rng(a, b, yr=True):
@@ -65,7 +65,7 @@ TILES = [('booked', 'Booked calls', None),
 
 
 def build(days_p, send, out_dir, monthly):
-    rows = json.load(open(days_p)); f = frame(send, monthly)
+    rows = load_rows(days_p); f = frame(send, monthly)
     (a, b), (pa, pb) = f['cur'], f['prev']
 
     def agg(lo, hi):

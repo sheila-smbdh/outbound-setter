@@ -1,18 +1,23 @@
-# Supabase rows for one inbound scorecards run (Sheila, Nov 23, 2026). Plain Python, no network calls: it writes one
-# JSON file per table, and the routine sends each file with ONE inline curl upsert (Sheila's Supabase rules: inline
-# curl only, one request per command, never a script that calls Supabase). Tables: supabase/inbound_scorecards.sql.
+# SMB Lab rows for one inbound scorecards run (Sheila, Nov 23, 2026). Plain Python, no network calls.
+# Dec 10, 2026 (Sheila): the tables moved from setter-data to lab.* in call-reviewer (never write them to setter-data again). This
+# writes one or more .sql upsert files per table (kit/lab.py) and the routine sends each file, exactly as written, with
+# the SMB Lab connector's smb_lab_sql, one call per file. Tables: lab.inbound_sc_* and lab.outbound_sc_*.
 #
 # Usage, from kit/:
 #   python3 inbound_supabase.py <run_id> <D> <inbound-*.json ...> [--outbound <metrics-jose_it.json> <metrics-jordan_it.json> ...] --out <dir>
-# Writes <dir>/days.json, sets.json, calls.json, run.json and (with --outbound) outbound.json, and prints the curl
-# command for each (table, on_conflict columns).
+#   python3 inbound_supabase.py reads <D> --out <dir>
+#     prints the read-only query commands that save what lab already holds (D minus 75 days onward) as
+#     <dir>/saved-<table>.json; run each from <dir>, then pass --saved <dir> to the upsert call so it writes only rows
+#     that are new or changed (keeps each smb_lab_sql call small). Without --saved every row is written.
+# Writes <dir>/up_days_00.sql, up_sets_00.sql, ... (more than one per table when a table is large) and prints one
+# line per file: rows, table and the file to send with smb_lab_sql. The run row is always written.
 import json, os, argparse, datetime as dt
 from inbound_draw import day_row   # same 'why' text as the tracker
+from lab import upsert_files, changed_only, load_rows, read_cmd
 
-BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
-TABLES = dict(days=('inbound_sc_days', 'day,setter'), sets=('inbound_sc_sets', 'setter,lead_id,set_day'),
-              calls=('inbound_sc_calls', 'day,setter,lead_id'), outbound=('outbound_sc_days', 'day,setter'), leads=('outbound_sc_leads', 'lead_id'),
-              run=('inbound_sc_runs', 'run_id'))
+TABLES = dict(days=('lab.inbound_sc_days', 'day,setter'), sets=('lab.inbound_sc_sets', 'setter,lead_id,set_day'),
+              calls=('lab.inbound_sc_calls', 'day,setter,lead_id'), outbound=('lab.outbound_sc_days', 'day,setter'),
+              leads=('lab.outbound_sc_leads', 'lead_id'), run=('lab.inbound_sc_runs', 'run_id'))
 DRAW = ('jose', 'jordan')
 
 
@@ -24,10 +29,28 @@ def status(x, k):
 def pct(a, b): return round(100 * a / b) if b else None
 
 
+SAVED_SQL = dict(days="select * from lab.inbound_sc_days where day >= '{f}'",
+                 sets="select * from lab.inbound_sc_sets where set_day >= '{f}'",
+                 calls="select * from lab.inbound_sc_calls where day >= '{f}'",
+                 outbound="select * from lab.outbound_sc_days where day >= '{f}'",
+                 leads="select * from lab.outbound_sc_leads where came_in_day >= '{f}'")
+
+
+def reads(d, out):
+    f = (dt.date.fromisoformat(d) - dt.timedelta(days=75)).isoformat()
+    os.makedirs(out, exist_ok=True)
+    for k, q in SAVED_SQL.items():
+        print(read_cmd(q.format(f=f), f'saved-{k}.json', out))
+
+
 def main():
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'reads':
+        ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('date'); ap.add_argument('--out', default='.')
+        a = ap.parse_args(); return reads(a.date, a.out)
     ap = argparse.ArgumentParser()
     ap.add_argument('run_id'); ap.add_argument('date'); ap.add_argument('inbound', nargs='+')
-    ap.add_argument('--outbound', nargs='+', default=[]); ap.add_argument('--leads'); ap.add_argument('--out', default='.')
+    ap.add_argument('--outbound', nargs='+', default=[]); ap.add_argument('--leads'); ap.add_argument('--out', default='.'); ap.add_argument('--saved')
     a = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     days, sets, calls, summ = [], [], [], {}
@@ -101,14 +124,23 @@ def main():
     # Dec 2, 2026 (Sheila): one outbound_sc_leads row per Incomplete Typeform lead (run_direct.py --leads writes it-leads.json)
     if a.leads:
         out['leads'] = [dict(r, last_run_id=a.run_id, updated_at=now) for r in json.load(open(a.leads))]
+        summ['leads_saved'] = len(out['leads'])   # Dec 10, 2026: it_funnel.py's ready check reads this
+    # Dec 10, 2026 (Sheila): lab writes go through smb_lab_sql, so only new or changed rows are sent (--saved)
+    if a.saved:
+        for k in list(out):
+            p = os.path.join(a.saved, f'saved-{k}.json')
+            if k == 'run' or not os.path.exists(p): continue
+            try: saved = load_rows(p)
+            except (SystemExit, ValueError) as e:   # the read failed: write this table in full
+                print(f'note: {k}: saved copy unreadable, writing every row ({e})'); continue
+            n = len(out[k]); out[k] = changed_only(out[k], saved, TABLES[k][1])
+            summ.setdefault('unchanged', {})[k] = n - len(out[k])
     out['run'] = [dict(run_id=a.run_id, card_day=a.date, status='ok', summary=summ)]
     os.makedirs(a.out, exist_ok=True)
     for k, rows in out.items():
-        p = os.path.join(a.out, f'{k}.json'); json.dump(rows, open(p, 'w'), default=str)
         tbl, oc = TABLES[k]
-        print(f'{len(rows):4d} rows  curl -s -X POST "{BASE}/{tbl}?on_conflict={oc}" -H "Content-Type: application/json" '
-              f'-H "Prefer: resolution=merge-duplicates,return=minimal" --data-binary @{os.path.abspath(p)} -w "%{{http_code}}\\n"')
-
+        for p in upsert_files(a.out, k, tbl, oc, rows):
+            print(f'{len(rows):4d} rows  {tbl}  {p}')
 
 if __name__ == '__main__':
     main()

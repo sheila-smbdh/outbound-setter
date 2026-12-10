@@ -13,7 +13,8 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
 | `kit/inbound_draw.py` | Merge the run into the tracker tabs: `python3 inbound_draw.py <days.json> <weeks.json> <inbound-*.json> --out <dir>` writes the Sheets `values:batchUpdate` body |
 | `kit/inbound_supabase.py` | Supabase rows for a run: one JSON file per table plus the curl upsert for each |
 | `kit/inbound_corrections.json` | One-off fixes Sheila or Jay approved in a card thread |
-| `supabase/inbound_scorecards.sql` | The Supabase tables (run once) |
+| `supabase/inbound_scorecards.sql` | The table definitions (setter-data, where they lived until Dec 10, 2026; the same tables now live in lab.*) |
+| `kit/lab.py` | SMB Lab helpers: the upsert .sql files and the read-only query commands |
 | `jose_it`, `jordan_it` in `SETTERS` (`kit/bali_show.py`) | Jose's and Jordan's Incomplete Typeform outbound cards: `python3 run_direct.py <D> jose_it jordan_it`, then `build.py` (labels in `CARDS`, `kit/build.py`) |
 
 ## Cards
@@ -145,7 +146,7 @@ Two tabs in the Google Sheet "Setter Draw Tracker" (`1hvHFzqlPJzOq2ght4Ld4iZopX_
 
 ## Supabase (Sheila, Nov 23, 2026)
 
-Every run records everything in setter-data (`suoblmuvrmyfmuvlhqce`), tables in `supabase/inbound_scorecards.sql` (run once in the SQL editor; Claude's Supabase access can't create tables). `kit/inbound_supabase.py` writes one JSON file per table and prints the curl upsert for each; the routine sends each with one inline curl (standing approval, Sheila, Nov 23, 2026).
+Every run records everything in SMB Lab, `lab.*` in the call-reviewer project (Sheila, Dec 10, 2026; until then setter-data, `suoblmuvrmyfmuvlhqce`: never write these tables there again). The tables are the same as in `supabase/inbound_scorecards.sql`, with the same columns and keys. `kit/inbound_supabase.py` writes one or more `.sql` upsert files per table (`kit/lab.py`); the routine sends each with `smb_lab_sql`, one call per file (standing approval, Sheila, Nov 23 and Dec 10, 2026). Reads go through the call-reviewer read-only query endpoint.
 
 | Table | One row per |
 |---|---|

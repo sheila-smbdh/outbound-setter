@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 HERE = pathlib.Path(__file__).parent
 ET = ZoneInfo('America/New_York')
-BASE = 'https://suoblmuvrmyfmuvlhqce.supabase.co/rest/v1'
+from lab import read_cmd, load_rows   # Dec 10, 2026 (Sheila): reads lab.outbound_sc_leads in call-reviewer
 START = dt.date(2026, 11, 29)   # Sheila, Dec 2, 2026: from the week of Nov 29, so the first weekly card is Dec 7
 COLS = 'lead_id,came_in_day,setter,first_dial_at,set_at,updated_at'
 JOSE, JORDAN, NICK, NONE = '#2256b8', '#e0861a', '#2a9d6f', '#9a9ca1'
@@ -43,11 +43,15 @@ def frame(send, monthly):
 
 def plan(send, monthly):
     a, b, pa, pb = frame(send, monthly)
-    # Supabase returns at most 1000 rows per request: one command per page, each saved as leads-<offset>.json
+    # one command per 1000-row page, each saved as leads-<offset>.json (kept from setter-data so the routine is unchanged)
     # leads that came in up to 62 days before the period before (the daily run re-saves that window) can be dialed or set in it
     lo = pa - dt.timedelta(days=62)
-    url = f"{BASE}/outbound_sc_leads?select={COLS}&came_in_day=gte.{lo.isoformat()}&came_in_day=lte.{b.isoformat()}&order=lead_id"
-    print('\n'.join(f'curl -s "{url}&limit=1000&offset={o}" -o leads-{o}.json -w "%{{http_code}}\\n"' for o in range(0, 4000, 1000)))
+    sql = (f"select {COLS} from lab.outbound_sc_leads where came_in_day >= '{lo.isoformat()}' "
+           f"and came_in_day <= '{b.isoformat()}' order by lead_id")
+    print('\n'.join(read_cmd(f'{sql} limit 1000 offset {o}', f'leads-{o}.json', '../wm') for o in range(0, 4000, 1000)))
+    # Dec 10, 2026: unchanged leads are no longer re-saved every day, so ready comes from today's run row
+    print(read_cmd(f"select run_id, status, summary from lab.inbound_sc_runs where run_id >= '{send.isoformat()}' "
+                   f"and run_id < '{(send + dt.timedelta(days=1)).isoformat()}'", 'runs.json', '../wm'))
 
 
 def end_of(d): return dt.datetime.combine(d + dt.timedelta(days=1), dt.time(), ET)
@@ -82,11 +86,13 @@ def build(leads_p, send, out_dir, monthly):
     rows = []
     src = pathlib.Path(leads_p)
     for f in (sorted(src.glob('leads-*.json')) if src.is_dir() else [src]):
-        page = json.load(open(f))
-        if not isinstance(page, list): raise SystemExit(f'{f.name}: {str(page)[:200]}')
-        rows += page
+        rows += load_rows(f)
     if len({r['lead_id'] for r in rows}) != len(rows): raise SystemExit('duplicate lead_id across pages')
-    ready = any(ts(r['updated_at']).astimezone(ET).date() == send for r in rows if r.get('updated_at'))
+    runs_p = (src if src.is_dir() else src.parent) / 'runs.json'
+    if runs_p.exists():   # Dec 10, 2026: today's inbound run saved the leads (it-leads.json) to lab
+        ready = any(r.get('status') == 'ok' and (r.get('summary') or {}).get('leads_saved') is not None for r in load_rows(runs_p))
+    else:
+        ready = any(ts(r['updated_at']).astimezone(ET).date() == send for r in rows if r.get('updated_at'))
     global SETTERS   # Jose and Jordan always; Nick only once he has leads in the two periods (Dec 4, 2026)
     lo_p = (pa if pa >= START else a).isoformat()
     def touched(k):

@@ -11,7 +11,7 @@ Code: `kit/weekly_mgmt.py` (`--month` for the monthly card). Approved layout: mo
 
 ## Data
 
-Supabase setter-data only, `public.inbound_sc_days` (one row per setter per day, written by the daily inbound scorecards run: weekdays, plus Saturday and Sunday from the Monday run, Dec 3, 2026). No Close, Calendly or sheet reads. Weekly totals match the `inbound_sc_weeks` view.
+Supabase only, `lab.inbound_sc_days` in call-reviewer, read through the read-only query endpoint (Sheila, Dec 10, 2026; it was setter-data `public.inbound_sc_days` until then) (one row per setter per day, written by the daily inbound scorecards run: weekdays, plus Saturday and Sunday from the Monday run, Dec 3, 2026). No Close, Calendly or sheet reads. Weekly totals match the `inbound_sc_weeks` view.
 
 ## What the cards show
 
