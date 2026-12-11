@@ -166,5 +166,17 @@
   "reason": "Lead already knew the program price and the coming increase, so nothing was disclosed; Jay confirmed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796914809280099?thread_ts=1796905741.543339&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 10, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-10",
+  "lead_id": "lead_qx5R52oO6tobXTQqBrC1jKg3sg16BWD2VdyqgnBv6Gz",
+  "lead": "Tom Flynn",
+  "what": "booking",
+  "field": "exclude",
+  "value": true,
+  "reason": "The lead asked for the most experienced, most direct closer, so Jose booked him on Owen Henderson's own link (Sun Dec 13, 11am ET); Jose told Jay beforehand and Jay accepted it",
+  "thread": "https://dylanhelen.slack.com/archives/C0C5CGGGE1M/p1796939677954759?thread_ts=1796878946.279209&cid=C0C5CGGGE1M",
+  "approved_by": "Sheila Xu and Jay DeCristofaro (Dec 10, 2026, #sales-reports)"
  }
 ]

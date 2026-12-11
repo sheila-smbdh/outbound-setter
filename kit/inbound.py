@@ -182,13 +182,23 @@ def _booking_by_day(flags_dir, key, first, D, ledger, it_leads=frozenset()):
             if h.get('lead_id') and not h.get('lead'):
                 r_, e_ = _q(proxy_execute, 'GET', f"/lead/{h['lead_id']}/", 'close', query_params={'_fields': 'display_name'})
                 h['lead'] = ((r_ or {}).get('data') or {}).get('display_name') or ''
-            if s: out[etd(s['set_t'])].append(h); continue
+            if s:
+                if not _booking_excused(h, etd(s['set_t']), d): out[etd(s['set_t'])].append(h)
+                continue
             bd, dead = _booked_day(h, d)
             # the note shown in brackets after the booking (Sheila, Nov 23, 2026)
             h['not_a_set'] = ('not an inbound set: Incomplete Typeform lead, counted on the outbound card'
                               if h.get('lead_id') in it_leads else 'not a set: meeting canceled' if dead else 'not an inbound set')
-            out[bd or d].append(h)
+            if not _booking_excused(h, bd or d, d): out[bd or d].append(h)
     return out
+
+
+def _booking_excused(h, day, found):
+    """An approved correction drops this direct-booking alert (what "booking", field "exclude"; Dec 11, 2026, Sheila):
+    same lead (lead_id or name, like _match) and the day the alert counts on, or the day Messi found it."""
+    return any(c.get('what') == 'booking' and c.get('field') == 'exclude' and c.get('value')
+               and c.get('day') in (day.isoformat(), found.isoformat())
+               and _match(h, c.get('lead_id') or '', c.get('lead') or '') for c in CORR)
 
 
 def _booked_day(h, d):
@@ -323,7 +333,9 @@ CANCEL_RE = re.compile(r"\bcancel|can'?t make|cannot make|won'?t (be able to )?m
 # "approved_by"}. what = "call" (field: scheduled | live, value true/false), "set" (field: exclude, value true: not
 # the setter's set), "step" (field: email | note | day_before | morning_of, value true/false: done or missed) or
 # "price" (field: exclude, value true: drop Messi's price hit on this lead that day, e.g. a setter's own self-set
-# closing call, where quoting the fee is allowed; matched by lead_id or name, like _match).
+# closing call, where quoting the fee is allowed; matched by lead_id or name, like _match) or "booking" (field: exclude,
+# value true: drop Messi's direct-to-closer booking alert on this lead, counted on that day, e.g. a closer-specific link
+# the lead asked for; Dec 11, 2026, Sheila: Tom Flynn, Jose, Dec 10).
 def corrections(key):
     p = os.path.join(os.path.dirname(os.path.abspath(globals().get('__file__', 'kit/inbound.py'))), 'inbound_corrections.json')
     for p in (p, os.path.join('kit', 'inbound_corrections.json'), 'inbound_corrections.json'):
