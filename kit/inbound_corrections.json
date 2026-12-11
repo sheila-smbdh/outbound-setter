@@ -142,5 +142,29 @@
   "reason": "Sophisticated lead who already knew the program price from following along for a while, so Jordan saw no sense in hiding it; Jay confirmed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796754223126459?thread_ts=1796732947.502689&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 9, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-09",
+  "lead_id": "",
+  "lead": "Sidharth Ramsinghaney",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Clear disqualified prospect (visa holder, $50k working capital, unsure he wanted to buy a business); Jose stated the fee to set realistic expectations; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796914809280099?thread_ts=1796905741.543339&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 10, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-09",
+  "lead_id": "",
+  "lead": "Jeremy Valentine",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Lead already knew the program price and the coming increase, so nothing was disclosed; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1796914809280099?thread_ts=1796905741.543339&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 10, 2026)"
  }
 ]
