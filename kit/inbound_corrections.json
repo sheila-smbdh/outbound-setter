@@ -190,5 +190,29 @@
   "reason": "Jose judged the lead would lose trust if he didn't cover the cost at a high level; the lead valued the transparency and cared most about fit; Jay confirmed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1797269262315389?thread_ts=1797251200.467969&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 14, 2026)"
+ },
+ {
+  "setter": "nick",
+  "day": "2026-12-17",
+  "lead_id": "lead_Vp3RA17plLYGQEcI6QPD8bgGPaAqVmJowPc5fSKEFk4",
+  "lead": "Guruprasad Katti",
+  "what": "step",
+  "field": "email",
+  "value": true,
+  "reason": "Nick sent Guru's S2C handoff email and logged the closer note (links in his thread reply); Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1797606977982719?thread_ts=1797597448.532579&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 18, 2026), Sheila Xu agreed"
+ },
+ {
+  "setter": "nick",
+  "day": "2026-12-17",
+  "lead_id": "lead_Vp3RA17plLYGQEcI6QPD8bgGPaAqVmJowPc5fSKEFk4",
+  "lead": "Guruprasad Katti",
+  "what": "step",
+  "field": "note",
+  "value": true,
+  "reason": "Nick sent Guru's S2C handoff email and logged the closer note (links in his thread reply); Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1797606977982719?thread_ts=1797597448.532579&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 18, 2026), Sheila Xu agreed"
  }
 ]
