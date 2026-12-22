@@ -214,5 +214,17 @@
   "reason": "Nick sent Guru's S2C handoff email and logged the closer note (links in his thread reply); Jay confirmed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1797606977982719?thread_ts=1797597448.532579&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 18, 2026), Sheila Xu agreed"
+ },
+ {
+  "setter": "jordan",
+  "day": "2026-12-14",
+  "lead_id": "lead_3by4KNqGupCoXU4EheLZCQIuVDN7tXw6rXqP0itxcan",
+  "lead": "Jon Sheftel",
+  "what": "booking",
+  "field": "exclude",
+  "value": true,
+  "reason": "The round robin link wasn't letting Jordan book, so he had to book directly with Owen Henderson (Wed Dec 16, 10am ET); Sheila excused it and OK'd this entry on Dec 21",
+  "thread": "https://dylanhelen.slack.com/archives/C0C5CGGGE1M/p1797286396378719?thread_ts=1797224533.960149&cid=C0C5CGGGE1M",
+  "approved_by": "Sheila Xu (Dec 14, 2026, #sales-reports; ok to commit Dec 21, 2026)"
  }
 ]
