@@ -163,6 +163,17 @@ def _match(h, lead_id, name):
     return bool(a) and (a in b or b in a)
 
 
+# Dec 22, 2026 (Sheila, Jose's and Jordan's Dec 21 card threads): Quinn Donelan and Yobani Mendoza are on the setter
+# calendars as well as the closer calendars, so a booking with either is not a direct-to-closer booking.
+COVER_CLOSERS = ('quinn donelan', 'yobani mendoza')
+COVER_FROM = dt.date(2026, 12, 21)
+
+
+def _covers_setters(h, found):
+    """A direct-booking alert, found on or after COVER_FROM, whose closer also takes setter calls: never a miss."""
+    return found >= COVER_FROM and _ln(h.get('closer')) in COVER_CLOSERS
+
+
 def _booking_by_day(flags_dir, key, first, D, ledger, it_leads=frozenset()):
     """Messi's direct-booking alerts for this setter, by the day they count on (Sheila, Nov 23, 2026). An alert lands
     in the thread of the day Messi found it, which can be days after the booking (Nov 21's thread held Jose's Nov 19
@@ -173,6 +184,7 @@ def _booking_by_day(flags_dir, key, first, D, ledger, it_leads=frozenset()):
     for i in range((last - first).days + 1):
         d = first + dt.timedelta(days=i)
         for h in _mine(_flags(flags_dir, d)['booking']['hits'], key):
+            if _covers_setters(h, d): continue
             k = (h.get('lead_id') or _ln(h.get('lead')), h.get('time') or '', h.get('closer') or '')
             if k in seen: continue
             seen.add(k)
