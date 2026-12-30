@@ -226,5 +226,29 @@
   "reason": "The round robin link wasn't letting Jordan book, so he had to book directly with Owen Henderson (Wed Dec 16, 10am ET); Sheila excused it and OK'd this entry on Dec 21",
   "thread": "https://dylanhelen.slack.com/archives/C0C5CGGGE1M/p1797286396378719?thread_ts=1797224533.960149&cid=C0C5CGGGE1M",
   "approved_by": "Sheila Xu (Dec 14, 2026, #sales-reports; ok to commit Dec 21, 2026)"
+ },
+ {
+  "setter": "nick",
+  "day": "2026-12-28",
+  "lead_id": "lead_WmNr333YxuDHbDlP1Z2TyYFxCFT4jcPAqaC4MQVT8qM",
+  "lead": "Jay",
+  "what": "step",
+  "field": "email",
+  "value": true,
+  "reason": "The Dec 28 call was a follow-up with Nick Vaughan (first closer call Dec 22), so no new handoff email or closer note was owed; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1798568683663989?thread_ts=1798547398.736859&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 29, 2026)"
+ },
+ {
+  "setter": "nick",
+  "day": "2026-12-28",
+  "lead_id": "lead_WmNr333YxuDHbDlP1Z2TyYFxCFT4jcPAqaC4MQVT8qM",
+  "lead": "Jay",
+  "what": "step",
+  "field": "note",
+  "value": true,
+  "reason": "The Dec 28 call was a follow-up with Nick Vaughan (first closer call Dec 22), so no new handoff email or closer note was owed; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1798568683663989?thread_ts=1798547398.736859&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 29, 2026)"
  }
 ]
