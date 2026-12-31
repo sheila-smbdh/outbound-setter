@@ -25,6 +25,11 @@
 #    "booking": {"checked": true, "hits": [{"setter": "jose", "lead": "...", "lead_id": "lead_...", "closer": "...", "time": "..."}]}}
 # A booking hit goes in the file of the day Messi posted it; _booking_by_day moves it to the day the set was made.
 # checked false (or no file) means the check didn't run for that day: the card shows "not checked", never green.
+# Dec 31, 2026 (Sheila), two optional keys:
+#   "price": {"gaps": ["nick"]}: Messi's post came in but says some of this setter's calls couldn't be verified (no
+#     transcript), so that setter's price shows "not checked" instead of green. A price hit is still a miss.
+#   "booking": {"pending": [{"closer": "...", "time": "...", "reason": "..."}]}: bookings Messi couldn't finish checking.
+#     For Sheila's DM only: they never make the day "not checked" and never count as a miss.
 
 import os
 
@@ -37,7 +42,7 @@ IN_SETTERS = dict(
     # him by email. No card and nothing saved until his first activity in Close (gate 'first': his first dial, text, or
     # call on his calendar); from that day he is a regular setter (No calls, Day off, every weekday).
     nick=dict(name='Nick', user=None, email='nicholas@smbdealhunter.xyz', full='Nick Lomahan', draw=False, outbound=False,
-              gate='first', slack='U0CPCJGN22G', aliases=('nick lomahan', 'nicholas lomahan', 'nicholas'), messi=False),
+              gate='first', slack='U0CPCJGN22G', aliases=('nick lomahan', 'nicholas lomahan', 'nicholas')),
     # Justin Wood, new closer, sets for a week or two in training. Only calls booked on the two setter links count
     # (events: the Calendly event name Close keeps in the meeting note); his closer calls (Discovery Call links) never do.
     # Gate 'daily': a card and Supabase rows only for days he has setter activity (a setter-link call that day, a set,
@@ -47,7 +52,8 @@ IN_SETTERS = dict(
                 aliases=('justin wood',), messi=False))
 # messi=False: Messi's daily price and direct-booking checks don't cover this setter yet, so their price and booking
 # show "not checked" (never green) even when Messi's all-clear post is in; Messi's alerts about them still count. Set it
-# to True (or remove it) once Messi's posts name them (Sheila to ask Messi, Dec 4, 2026).
+# to True (or remove it) once Messi's posts name them (Sheila to ask Messi, Dec 4, 2026). Removed for Nick Dec 31, 2026
+# (Sheila): Messi's price posts name Nick, and Messi confirmed Nick's bookings are checked since Dec 8. Justin still has it.
 # The setter booking links (Sheila's "Calendly Links - Volv" sheet, Dec 4, 2026): emorg_intro "Intro Call Unqualified
 # Apps to Setter" and wb_intro "Welcome Call from Newsletter to Setter". The three closer links (emorg_startnow, sdrs_c2,
 # sdrb_c2) are "Discovery Call with SMB Deal Hunter Pro" (plus " - S2C", " - O2C"): a closer call, never a setter call.
@@ -123,17 +129,20 @@ def _flags(flags_dir, d):
     out = {}
     for k in ('price', 'booking'):
         x = f.get(k) or {}
-        out[k] = dict(checked=bool(x.get('checked')), hits=list(x.get('hits') or []))
+        out[k] = dict(checked=bool(x.get('checked')), hits=list(x.get('hits') or []),
+                      gaps=[str(g).strip().lower() for g in (x.get('gaps') or [])])
     # time off (Sheila, Nov 27, 2026): setters with a full day off on d, from #sales-time-off (C0BNBF35K7D)
     out['off'] = [(o.get('setter') if isinstance(o, dict) else o or '').strip().lower() for o in (f.get('off') or [])]
     return out
 
 
 def _flags_for(flags_dir, d, key):
-    """_flags for one setter: not checked when Messi doesn't cover them yet (messi=False, Dec 4, 2026)."""
+    """_flags for one setter: not checked when Messi doesn't cover them yet (messi=False, Dec 4, 2026), or when Messi's
+    price post says some of their calls couldn't be verified (gaps, Dec 31, 2026)."""
     f = _flags(flags_dir, d)
     if IN_SETTERS[key].get('messi', True) is False:
         for k in ('price', 'booking'): f[k]['checked'] = False
+    if key in f['price']['gaps']: f['price']['checked'] = False
     return f
 
 

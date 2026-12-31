@@ -44,7 +44,7 @@ Approved layouts: `mockups/inbound-scorecards/` (v7). Built Nov 20, 2026. Delive
   - Closer links (never count): `emorg_startnow` "Discovery Call with SMB Deal Hunter Pro", `sdrs_c2_startnow` "... - S2C", `sdrb_c2_startnow` "... - O2C", and anything else on his calendar (personal links, follow-ups).
   - Justin's own closer meetings are never one of his sets. His closer call data is in the call reviewer project, not here.
 - Not in Close, or no activity yet: `run_inbound.py` prints verdict "inactive" with the reason; no card, no line, no Supabase rows.
-- Messi: his daily price and direct-booking checks cover Dave, Jose and Jordan only, so Nick's and Justin's price and booking show "not checked" (`messi=False` in `IN_SETTERS`), never green, and their days are "Not checked" rather than compliant. Any Messi alert that names them still counts. Once Messi covers them, set `messi` to True.
+- Messi: from Dec 31, 2026 (Sheila) Nick's price and booking come from Messi's checks like Jose's and Jordan's: Messi's price posts name Nick, and Messi confirmed on Dec 29 that Nick's bookings are checked since Dec 8. Justin's still show "not checked" (`messi=False` in `IN_SETTERS`), never green, until Messi confirms covering Justin's bookings; any Messi alert that names Justin still counts. Then remove `messi=False`.
 - Checked Dec 4, 2026 on Yobani Mendoza (a closer who also takes setter-link calls) standing in for Justin: Nov 30 counted 9 people booked on the setter links (Dinesh booked twice, counted once), his Discovery Call and his personal "Intro with Yobani" link left out; Dec 1 and Dec 2, 2 each. Matches Close.
 
 Dave (Sheila, Dec 2, 2026): from the Dec 1, 2026 card on, Dave gets no inbound card and no day-off line in #setter-sync. The routine still runs `run_inbound.py` for him and saves his days to Supabase, so his history continues; it does not render or post his card. Jay and Sheila agreed this Dec 1, 2026.
@@ -106,7 +106,8 @@ Only inbound sets count. Reminders still owed on old Welcome Series outbound set
 
 - Nov 23, 2026 (Sheila): fixed. One top-level "Setter Program Price Check · <date>" post per day, the day after, with "no price dropped, all clear" or the alerts. It runs at 5am ET (Sheila, Nov 23; the Nov 22 one posted at 11:05am only because of testing), before the 7am routine. No post for a day means price shows "not checked" for it.
 
-- Messi's setter price job (`d054ebfd6f6c`) checks the previous day's calls for Dave, Jose and Jordan: Zoom recordings for inbound, Close call transcripts for Jose's outbound.
+- Messi's setter price job (`d054ebfd6f6c`) checks the previous day's calls for Jose, Jordan, Nick and Justin (Dave too at first): Zoom recordings for inbound, Close call transcripts for outbound.
+- **Price gaps, Nick (Sheila, Dec 31, 2026):** when Messi's post says some of Nick's calls had no transcript or couldn't be verified (Dec 17 for example), Nick's price for that day is "not checked", not green (`price.gaps` in the flags file). A price hit that day is still a miss.
 - It flags only a concrete dollar amount for the program (Messi learned rule #67). Sheila's approved wording for the price question is not a miss (#66).
 - Each alert has the setter, lead, time and exact quote, posted as a new top-level message in the channel.
 - On a clean day Messi posts a one-line all-clear (Sheila asked Messi, Nov 20). The card marks price green only when it sees that line. With no alert and no all-clear, it shows "not checked", not green.
@@ -119,6 +120,7 @@ Only inbound sets count. Reminders still owed on old Welcome Series outbound set
 
 - Messi posts a dated "DIRECT-TO-CLOSER BOOKING ALERTS" thread each day and adds a reply for each direct booking it finds. It runs every 15 minutes.
 - Silence means clean (Sheila, Nov 20). Messi posts a one-liner in the thread when a run errors (Sheila asked Messi, Nov 20). A day with an error line shows "not checked" on the card, not green.
+- **Unfinished bookings (Sheila, Dec 31, 2026):** a "Check not finished" bullet is about one booking (usually a missing or duplicate Close lead), not the whole check. The day still counts as checked for every setter; the booking goes in `booking.pending` in the flags file and is listed in Sheila's DM to resolve. It is a miss only if Messi later ties it to a setter. Before this, one unfinished booking made the day "not checked" for everyone (Dec 22, 23, 28 and 29).
 
 ## The draw (Sheila, Nov 20, 2026)
 
