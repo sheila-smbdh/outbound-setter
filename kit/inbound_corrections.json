@@ -250,5 +250,17 @@
   "reason": "The Dec 28 call was a follow-up with Nick Vaughan (first closer call Dec 22), so no new handoff email or closer note was owed; Jay confirmed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1798568683663989?thread_ts=1798547398.736859&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 29, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-29",
+  "lead_id": "",
+  "lead": "Kunal Sachdeva",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "The lead kept pressing on price and Jose judged he would lose trust by avoiding it, so he gave a range and left the specifics to the closer; Jay confirmed",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1798638715666829?thread_ts=1798634146.589369&cid=C095GLLCU2U",
+  "approved_by": "Jay DeCristofaro (Dec 30, 2026)"
  }
 ]
