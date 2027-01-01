@@ -262,5 +262,17 @@
   "reason": "The lead kept pressing on price and Jose judged he would lose trust by avoiding it, so he gave a range and left the specifics to the closer; Jay confirmed",
   "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1798638715666829?thread_ts=1798634146.589369&cid=C095GLLCU2U",
   "approved_by": "Jay DeCristofaro (Dec 30, 2026)"
+ },
+ {
+  "setter": "jose",
+  "day": "2026-12-30",
+  "lead_id": "",
+  "lead": "Jenna Krick",
+  "what": "price",
+  "field": "exclude",
+  "value": true,
+  "reason": "Jenna already had a call with Owen Henderson and his agreement, then rebooked onto Jose's calendar; Jose covered the agreement briefly and pointed her back to Owen; Sheila excused the call",
+  "thread": "https://dylanhelen.slack.com/archives/C095GLLCU2U/p1798729022408439?thread_ts=1798719978.872059&cid=C095GLLCU2U",
+  "approved_by": "Sheila Xu (Dec 31, 2026)"
  }
 ]
